@@ -24,7 +24,7 @@ class AIService:
         headers = {
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://ai-career-mentor.vercel.app",
+            "HTTP-Referer": os.environ.get("FRONTEND_URL", "http://localhost:3000"),
             "X-Title": "AI Career Mentor"
         }
 
