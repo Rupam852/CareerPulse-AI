@@ -102,14 +102,17 @@ pip install -r requirements.txt
 python train_models.py
 ```
 
-Create a `.env` file in `backend/` (or set environment variables on your server):
+Copy `backend/.env.example` to `backend/.env` and fill in your values:
+
+```bash
+cp .env.example .env
+```
 
 ```env
-# OpenRouter API Key (Kept isolated in environment variables)
-OPENROUTER_API_KEY=sk-or-v1-your_openrouter_api_key_here
-
-# Optional: Gemini API Key fallback
-GEMINI_API_KEY=your_gemini_api_key_here
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+GITHUB_TOKEN=your_github_token_here          # Optional (raises GitHub API limit to 5000/hr)
+FRONTEND_URL=http://127.0.0.1:5173
+PYTHON_VERSION=3.11.0
 ```
 
 > ⚠️ **Note**: Do NOT commit your actual API keys to GitHub! Use `.env` file or cloud environment variables.
@@ -124,6 +127,7 @@ Backend API runs at `http://127.0.0.1:8000` (Swagger Docs: `http://127.0.0.1:800
 Open a new terminal in the `frontend/` directory:
 ```bash
 cd frontend
+cp .env.example .env
 npm install
 npm run dev
 ```
@@ -141,7 +145,9 @@ CareerPulse-AI/
 │   │   ├── data_loader.py    # Dataset CSV Ingestion & Memory Management
 │   │   ├── main.py           # FastAPI Routes & REST API Endpoints
 │   │   ├── ml_engine.py      # Random Forest & TF-IDF Vectorizer Training
-│   │   └── parsers.py        # PDF/DOCX Resume & GitHub API Fetchers
+│   │   ├── parsers.py        # PDF/DOCX Resume & GitHub API Fetchers
+│   │   └── rate_limiter.py   # Sliding-Window Rate Limiter & 1h Abuse Ban
+│   ├── .env.example          # Backend Environment Template
 │   ├── Dataset/              # 8 Machine Learning Datasets (~1.6M Rows)
 │   ├── Procfile              # Process Entrypoint
 │   ├── render.yaml           # Render Cloud Blueprint Config
@@ -150,14 +156,16 @@ CareerPulse-AI/
 │   └── train_models.py       # ML Model Training Script
 ├── frontend/
 │   ├── public/
-│   │   └── favicon.svg       # App Favicon
+│   │   ├── favicon.svg       # App Favicon
+│   │   └── og-image.jpg      # Social OpenGraph Preview Banner
 │   ├── src/
-│   │   ├── components/       # Shared UI, Theme Toggle & Server Wakeup Dialog
+│   │   ├── components/       # Shared UI, SelectBox, ThemeToggle & ServerWakeupDialog
 │   │   ├── lib/              # API Client (VITE_BACKEND_URL support)
 │   │   ├── pages/            # 9 Career Intelligence Pages
 │   │   ├── App.jsx           # Main Layout & Navigation
-│   │   ├── index.css         # Tailwind CSS v4 & Theme Styles
+│   │   ├── index.css         # Tailwind CSS v4 & Eye-Comfort Theme Tokens
 │   │   └── main.jsx          # React Entrypoint
+│   ├── .env.example          # Frontend Environment Template
 │   ├── index.html            # Root HTML Template
 │   ├── package.json          # Frontend Dependencies
 │   ├── vercel.json           # Vercel SPA Rewrite Rules
