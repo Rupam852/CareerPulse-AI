@@ -122,13 +122,13 @@ export default function OverviewPage({ onNavigate }) {
             {TOP_ROLES.map((item) => (
               <div
                 key={item.role}
-                className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3 sm:px-4 dark:border-slate-800 dark:bg-slate-950/50"
               >
-                <div>
+                <div className="min-w-0">
                   <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.role}</div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">{item.sub}</div>
                 </div>
-                <div className="text-right">
+                <div className="text-left sm:text-right">
                   <div className="font-mono-num text-sm font-bold text-emerald-600 dark:text-emerald-400">
                     {item.inr}
                   </div>
@@ -187,13 +187,13 @@ export default function OverviewPage({ onNavigate }) {
           >
             Industry Salary Benchmarks
           </CardTitle>
-          <div className="mx-auto h-52 w-full max-w-sm">
+          <div className="mx-auto h-56 w-full max-w-sm">
             <Doughnut
               data={chartData}
               options={{
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { position: 'right' } },
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } },
               }}
             />
           </div>

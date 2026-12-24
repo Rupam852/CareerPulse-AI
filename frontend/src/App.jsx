@@ -146,7 +146,7 @@ export default function App() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-slate-200/90 bg-white px-5 py-6 transition-transform duration-200 lg:static lg:translate-x-0 dark:border-slate-800/90 dark:bg-slate-900/95 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[min(85vw,18rem)] shrink-0 flex-col border-r border-slate-200/90 bg-white px-4 py-5 transition-transform duration-200 sm:px-5 sm:py-6 lg:static lg:w-72 lg:translate-x-0 dark:border-slate-800/90 dark:bg-slate-900/95 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -216,32 +216,32 @@ export default function App() {
 
       {/* Main Content */}
       <div onScroll={handleAutoScroll} className="auto-scrollbar flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-y-auto">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 bg-slate-50/85 px-6 py-3.5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-950/85">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-200/90 bg-slate-50/85 px-4 py-3 backdrop-blur-md sm:px-6 sm:py-3.5 dark:border-slate-800/90 dark:bg-slate-950/85">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+              className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-700 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div>
-              <h1 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <h1 className="font-display truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-white">
                 {activeItem.label}
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="hidden truncate text-xs text-slate-500 sm:block dark:text-slate-400">
                 Hybrid Machine Learning &amp; AI Career Intelligence
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             <ThemeToggle />
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
           {activeTab === 'overview' && <OverviewPage onNavigate={handleSelectTab} />}
           {activeTab === 'salary' && <SalaryPage options={options} />}
           {activeTab === 'career' && <CareerPage options={options} />}

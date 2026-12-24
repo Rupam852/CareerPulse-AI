@@ -165,7 +165,7 @@ export function SelectBox({ value, onChange, placeholder = 'Choose an option...'
 export function Card({ children, className = '' }) {
   return (
     <section
-      className={`rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-slate-800/90 dark:bg-slate-900/80 ${className}`}
+      className={`min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-800/90 dark:bg-slate-900/80 ${className}`}
     >
       {children}
     </section>
@@ -220,7 +220,7 @@ export function MetricTile({ label, value, sub, tone = 'primary' }) {
       <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {label}
       </div>
-      <div className={`font-mono-num mt-1 text-2xl font-extrabold tracking-tight ${valueColors[tone] || valueColors.primary}`}>
+      <div className={`font-mono-num mt-1 break-words text-xl font-extrabold tracking-tight sm:text-2xl ${valueColors[tone] || valueColors.primary}`}>
         {value}
       </div>
       {sub && <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{sub}</div>}

@@ -28,6 +28,10 @@
   line-height: 1.5;
 }
 
+html, body {
+  overflow-x: clip;
+}
+
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
 }
