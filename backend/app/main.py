@@ -2,8 +2,7 @@ import os
 import random
 import pandas as pd
 from fastapi import FastAPI, Request, File, UploadFile, Form, Header
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from typing import Optional, List
 
@@ -25,19 +24,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Serve Static Files
-static_dir = os.path.join(os.path.dirname(__file__), 'static')
-app.mount("/static", StaticFiles(directory=static_dir), name="static")
-
 @app.on_event("startup")
 def startup_event():
     ml_engine.train_or_load_models()
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
 def read_root():
-    index_path = os.path.join(static_dir, "index.html")
-    with open(index_path, "r", encoding="utf-8") as f:
-        return f.read()
+    return {
+        "status": "online",
+        "service": "AI Career Mentor Backend API",
+        "docs": "/docs",
+        "health": "/api/health"
+    }
 
 @app.get("/api/options")
 def get_options():

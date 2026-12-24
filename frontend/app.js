@@ -132,10 +132,11 @@ function initNavigation() {
 }
 
 function getApiBaseUrl() {
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (isLocal) return '';
     const stored = localStorage.getItem('render_backend_url');
-    return stored ? stored.replace(/\/$/, '') : 'https://ai-career-mentor-3z0j.onrender.com';
+    if (stored) return stored.replace(/\/$/, '');
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (isLocal) return 'http://127.0.0.1:8000';
+    return 'https://ai-career-mentor-3z0j.onrender.com';
 }
 
 // ==========================================================================
