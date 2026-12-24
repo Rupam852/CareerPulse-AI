@@ -64,6 +64,18 @@ export default function App() {
   const [attempts, setAttempts] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const timerRef = useRef(null);
+  const scrollTimersRef = useRef(new WeakMap());
+
+  const handleAutoScroll = (e) => {
+    const el = e.currentTarget;
+    el.classList.add('is-scrolling');
+    const prev = scrollTimersRef.current.get(el);
+    if (prev) clearTimeout(prev);
+    const next = setTimeout(() => {
+      el.classList.remove('is-scrolling');
+    }, 900);
+    scrollTimersRef.current.set(el, next);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -162,7 +174,7 @@ export default function App() {
           </button>
         </div>
 
-        <nav aria-label="Primary navigation" className="flex-1 space-y-5 overflow-y-auto">
+        <nav aria-label="Primary navigation" onScroll={handleAutoScroll} className="auto-scrollbar flex-1 space-y-5 overflow-y-auto">
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
               <div className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -205,7 +217,7 @@ export default function App() {
       </aside>
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-y-auto">
+      <div onScroll={handleAutoScroll} className="auto-scrollbar flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-y-auto">
         <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 bg-white/80 px-6 py-3.5 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090d16]/85">
           <div className="flex items-center gap-3">
             <button
