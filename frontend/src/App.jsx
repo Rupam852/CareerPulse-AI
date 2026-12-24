@@ -206,10 +206,10 @@ export default function App() {
         <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
             <Database className="h-3.5 w-3.5 text-indigo-500" />
-            <span>8 ML Modules Active</span>
+            <span>Career Intelligence Hub</span>
           </div>
           <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Trained on 1.6M+ career intelligence rows.
+            Personalized roadmaps, resume audits &amp; interview prep.
           </p>
         </div>
       </aside>
