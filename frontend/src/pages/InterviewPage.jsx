@@ -10,6 +10,7 @@ import {
   ErrorBanner,
   FormActions,
   FormField,
+  InsightSection,
   MetricTile,
   ResultSpinner,
   ScoreProgress,
@@ -189,21 +190,15 @@ export default function InterviewPage({ options }) {
               <MetricTile label="Answer Score" value={`${evalResult.score_out_of_10} / 10`} tone="primary" />
               <MetricTile label="Performance Tier" value={evalResult.performance_tier} tone="success" />
             </div>
-            <p className="text-xs text-emerald-700 dark:text-emerald-300">
-              <strong>Strengths:</strong> {evalResult.strengths}
-            </p>
-            <p className="text-xs text-rose-700 dark:text-rose-300">
-              <strong>Missing Key Points:</strong> {evalResult.missing_key_points}
-            </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              <strong>Feedback:</strong> {evalResult.constructive_feedback}
-            </p>
-            <div className="rounded-lg border-l-4 border-cyan-500 bg-slate-900/5 p-3 text-xs leading-relaxed dark:bg-slate-950/70">
+            <InsightSection title="Strengths" content={evalResult.strengths} tone="success" />
+            <InsightSection title="Missing Key Points" content={evalResult.missing_key_points} tone="danger" />
+            <InsightSection title="Constructive Feedback" content={evalResult.constructive_feedback} tone="info" />
+            <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-4 text-xs leading-relaxed">
               <div className="flex items-center justify-between gap-2">
-                <strong className="text-cyan-600 dark:text-cyan-400">Model Answer:</strong>
+                <strong className="uppercase tracking-wider text-cyan-700 dark:text-cyan-400">Ideal Model Answer</strong>
                 <CopyButton text={evalResult.ideal_model_answer} label="Copy" />
               </div>
-              <div className="mt-1.5 text-slate-700 dark:text-slate-300">{evalResult.ideal_model_answer}</div>
+              <p className="mt-2 text-slate-700 dark:text-slate-300">{evalResult.ideal_model_answer}</p>
             </div>
           </div>
         )}

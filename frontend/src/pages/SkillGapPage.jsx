@@ -10,6 +10,7 @@ import {
   ErrorBanner,
   FormActions,
   FormField,
+  InsightSection,
   MetricTile,
   ResultSpinner,
   ScoreProgress,
@@ -152,10 +153,11 @@ export default function SkillGapPage({ options }) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
-              <strong className="mb-1 block text-slate-900 dark:text-slate-100">Recommended Learning Strategy:</strong>
-              {result.recommended_resources}
-            </div>
+            <InsightSection
+              title="Recommended Learning Strategy"
+              content={result.recommended_resources}
+              tone="info"
+            />
           </div>
         )}
       </Card>

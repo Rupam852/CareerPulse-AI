@@ -1,5 +1,17 @@
 import { Children, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, Copy, Loader2, RotateCcw, Search, Sparkles } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Copy,
+  Lightbulb,
+  Loader2,
+  RotateCcw,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 
 export const inputClass =
   'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 dark:border-slate-800 dark:bg-slate-950/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400';
@@ -382,6 +394,85 @@ export function FormActions({ loading, icon, submitLabel, onReset, onSample, var
             </button>
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+function parseInsightPoints(content) {
+  if (!content) return [];
+  if (Array.isArray(content)) return content.map((item) => String(item).trim()).filter(Boolean);
+  const text = String(content).trim();
+  if (!text) return [];
+  const lines = text
+    .split(/\n+|(?=\s*(?:\d+[.)]\s+|•\s+|-\s+))/)
+    .map((line) => line.replace(/^\s*(?:\d+[.)]|•|-)\s*/, '').trim())
+    .filter(Boolean);
+  if (lines.length > 1) return lines;
+  const sentences = text
+    .split(/(?<=[.!?])\s+(?=[A-Z])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return sentences.length > 1 ? sentences : [text];
+}
+
+export function InsightSection({ title, content, tone = 'neutral' }) {
+  const points = parseInsightPoints(content);
+  if (!points.length) return null;
+
+  const styles = {
+    success: {
+      box: 'border-emerald-500/25 bg-emerald-500/5',
+      title: 'text-emerald-700 dark:text-emerald-400',
+      dot: 'bg-emerald-500',
+      Icon: CheckCircle2,
+    },
+    warning: {
+      box: 'border-amber-500/25 bg-amber-500/5',
+      title: 'text-amber-700 dark:text-amber-400',
+      dot: 'bg-amber-500',
+      Icon: AlertCircle,
+    },
+    danger: {
+      box: 'border-rose-500/25 bg-rose-500/5',
+      title: 'text-rose-700 dark:text-rose-400',
+      dot: 'bg-rose-500',
+      Icon: AlertCircle,
+    },
+    info: {
+      box: 'border-indigo-500/25 bg-indigo-500/5',
+      title: 'text-indigo-700 dark:text-indigo-400',
+      dot: 'bg-indigo-500',
+      Icon: Lightbulb,
+    },
+    neutral: {
+      box: 'border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/50',
+      title: 'text-slate-800 dark:text-slate-200',
+      dot: 'bg-slate-400',
+      Icon: Lightbulb,
+    },
+  };
+
+  const cfg = styles[tone] || styles.neutral;
+  const Icon = cfg.Icon;
+
+  return (
+    <div className={`rounded-xl border p-4 ${cfg.box}`}>
+      <div className={`mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${cfg.title}`}>
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>{title}</span>
+      </div>
+      {points.length === 1 ? (
+        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">{points[0]}</p>
+      ) : (
+        <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+          {points.map((pt, idx) => (
+            <li key={idx} className="flex items-start gap-2">
+              <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${cfg.dot}`} />
+              <span>{pt}</span>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

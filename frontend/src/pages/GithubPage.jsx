@@ -10,6 +10,7 @@ import {
   ErrorBanner,
   FormActions,
   FormField,
+  InsightSection,
   MetricTile,
   ResultSpinner,
   ScoreProgress,
@@ -161,16 +162,10 @@ export default function GithubPage() {
               </div>
             )}
 
-            <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-950/50">
-              <p className="text-emerald-700 dark:text-emerald-300">
-                <strong>Strengths:</strong> {result.strengths}
-              </p>
-              <p className="text-rose-700 dark:text-rose-300">
-                <strong>Gaps &amp; Weaknesses:</strong> {result.weaknesses}
-              </p>
-              <p className="text-slate-700 dark:text-slate-300">
-                <strong>Actionable Growth Roadmap:</strong> {result.improvement_suggestions}
-              </p>
+            <div className="space-y-3">
+              <InsightSection title="Engineering Strengths" content={result.strengths} tone="success" />
+              <InsightSection title="Gaps & Weaknesses" content={result.weaknesses} tone="danger" />
+              <InsightSection title="Actionable Growth Guidelines" content={result.improvement_suggestions} tone="info" />
             </div>
           </div>
         )}
