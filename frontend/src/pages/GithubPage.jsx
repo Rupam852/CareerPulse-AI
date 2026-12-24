@@ -54,7 +54,7 @@ export default function GithubPage() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <Card>
+      <Card className="no-print">
         <CardTitle
           icon={Github}
           iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"

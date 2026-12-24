@@ -126,6 +126,10 @@ dialog::backdrop {
     display: none !important;
   }
 
+  .lg\:grid-cols-2 {
+    display: block !important;
+  }
+
   body,
   main {
     background: #ffffff !important;

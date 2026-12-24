@@ -22,6 +22,7 @@ import {
 
 export default function ResumePage() {
   const fileInputRef = useRef(null);
+  const requestIdRef = useRef(0);
   const [mode, setMode] = useState('ats');
   const [targetRole, setTargetRole] = useState('');
   const [resumeText, setResumeText] = useState('');
@@ -35,6 +36,7 @@ export default function ResumePage() {
 
   const handleFile = async (file) => {
     if (!file) return;
+    const reqId = ++requestIdRef.current;
     setFileStatus(`Extracting text & evaluating ATS for: ${file.name}...`);
     setLoading(true);
     setError('');
@@ -46,21 +48,26 @@ export default function ResumePage() {
 
     try {
       const data = await apiUpload('/api/resume-upload', formData);
-      setResumeText(data.extracted_preview || '');
+      if (reqId !== requestIdRef.current) return;
+      const fullText = data.extracted_text || data.extracted_preview || '';
+      setResumeText(fullText);
       setFileStatus(`Uploaded: ${file.name} (${data.word_count} words extracted)`);
       setMode('ats');
-      setResult({ _type: 'ats', ...data });
-      setHistory(saveHistory('resume', `ATS: ${file.name}`, { _type: 'ats', ...data }));
+      const payload = { _type: 'ats', ...data };
+      setResult(payload);
+      setHistory(saveHistory('resume', `ATS: ${file.name}`, payload, `ats:${file.name}:${targetRole || 'default'}`));
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       setFileStatus('');
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) setLoading(false);
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     setError('');
     try {
@@ -70,29 +77,42 @@ export default function ResumePage() {
           job_description: jobDescription,
           api_key: getApiKey(),
         });
+        if (reqId !== requestIdRef.current) return;
         const payload = { _type: 'jd', ...data };
         setResult(payload);
-        setHistory(saveHistory('resume', `JD Match (${data.match_percentage}%)`, payload));
+        const jdKey = `jd:${jobDescription.trim().slice(0, 40)}:${resumeText.trim().slice(0, 40)}`;
+        setHistory(saveHistory('resume', `JD Match (${data.match_percentage}%)`, payload, jdKey));
       } else {
         const data = await apiPost('/api/resume-analysis', {
           target_job_title: targetRole,
           resume_text: resumeText,
           api_key: getApiKey(),
         });
+        if (reqId !== requestIdRef.current) return;
         const payload = { _type: 'ats', ...data };
         setResult(payload);
-        setHistory(saveHistory('resume', `ATS: ${targetRole || 'Resume'}`, payload));
+        const atsKey = `ats:${targetRole}:${resumeText.trim().slice(0, 40)}`;
+        setHistory(saveHistory('resume', `ATS: ${targetRole || 'Resume'}`, payload, atsKey));
       }
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) setLoading(false);
     }
+  };
+
+  const switchMode = (nextMode) => {
+    requestIdRef.current += 1;
+    setMode(nextMode);
+    setLoading(false);
+    setError('');
+    setResult(null);
   };
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <Card>
+      <Card className="no-print">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <CardTitle icon={FileText} subtitle="ATS Audit or Job Description keyword match">
             Resume Analyzer
@@ -100,10 +120,7 @@ export default function ResumePage() {
           <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950">
             <button
               type="button"
-              onClick={() => {
-                setMode('ats');
-                setResult(null);
-              }}
+              onClick={() => switchMode('ats')}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                 mode === 'ats'
                   ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white'
@@ -114,10 +131,7 @@ export default function ResumePage() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setMode('jd');
-                setResult(null);
-              }}
+              onClick={() => switchMode('jd')}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                 mode === 'jd'
                   ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white'
@@ -209,10 +223,12 @@ export default function ResumePage() {
             icon={mode === 'jd' ? FileCheck2 : ShieldCheck}
             submitLabel={mode === 'jd' ? 'Compare Resume vs JD' : 'Run ATS & Resume Audit'}
             onReset={() => {
+              requestIdRef.current += 1;
               setTargetRole('');
               setResumeText('');
               setJobDescription('');
               setFileStatus('');
+              setLoading(false);
               setResult(null);
               setError('');
             }}

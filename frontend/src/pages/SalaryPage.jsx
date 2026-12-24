@@ -50,7 +50,8 @@ export default function SalaryPage({ options }) {
         education_level: education,
       });
       setResult(data);
-      setHistory(saveHistory('salary', `${jobTitle} (${yearsExp || 0}y)`, data));
+      const dedupeKey = `${industry}:${jobTitle}:${yearsExp || 0}:${education}`;
+      setHistory(saveHistory('salary', `${jobTitle} (${yearsExp || 0}y)`, data, dedupeKey));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -78,7 +79,7 @@ export default function SalaryPage({ options }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <Card>
+      <Card className="no-print">
         <CardTitle icon={Sliders} subtitle="Configure role, experience & education">
           Input Candidate Profile
         </CardTitle>

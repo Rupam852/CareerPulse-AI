@@ -11,17 +11,19 @@ export function getHistory(toolKey) {
   }
 }
 
-export function saveHistory(toolKey, label, data) {
+export function saveHistory(toolKey, label, data, dedupeKey = label) {
   if (!label || !data) return [];
   try {
     const current = getHistory(toolKey);
+    const key = dedupeKey || label;
     const entry = {
       id: `${Date.now()}`,
+      key,
       label,
       savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       data,
     };
-    const next = [entry, ...current.filter((item) => item.label !== label)].slice(0, MAX_ITEMS);
+    const next = [entry, ...current.filter((item) => (item.key || item.label) !== key)].slice(0, MAX_ITEMS);
     localStorage.setItem(`${PREFIX}${toolKey}`, JSON.stringify(next));
     return next;
   } catch {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Mail, Send, Sparkles } from 'lucide-react';
 import { apiPost, getApiKey } from '../lib/api';
 import { clearHistory, getHistory, saveHistory } from '../lib/history';
@@ -21,6 +21,7 @@ import {
 const TONES = ['Formal Cover Letter', 'Recruiter LinkedIn DM', 'Cold Outreach Email'];
 
 export default function OutreachPage() {
+  const requestIdRef = useRef(0);
   const [targetRole, setTargetRole] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [tone, setTone] = useState('');
@@ -32,6 +33,7 @@ export default function OutreachPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     setError('');
     try {
@@ -42,18 +44,21 @@ export default function OutreachPage() {
         tone,
         api_key: getApiKey(),
       });
+      if (reqId !== requestIdRef.current) return;
       setResult(data);
-      setHistory(saveHistory('outreach', `${targetRole} • ${tone}`, data));
+      const dedupeKey = `${targetRole}:${companyName}:${tone}`;
+      setHistory(saveHistory('outreach', `${targetRole} • ${tone}`, data, dedupeKey));
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) setLoading(false);
     }
   };
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <Card>
+      <Card className="no-print">
         <CardTitle icon={Mail} subtitle="Generate tailored cover letters & recruiter messages">
           Outreach &amp; Cover Letter Setup
         </CardTitle>
@@ -105,10 +110,12 @@ export default function OutreachPage() {
             icon={Send}
             submitLabel="Generate Outreach Draft"
             onReset={() => {
+              requestIdRef.current += 1;
               setTargetRole('');
               setCompanyName('');
               setTone('');
               setResumeSummary('');
+              setLoading(false);
               setResult(null);
               setError('');
             }}

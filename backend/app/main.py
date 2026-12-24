@@ -1,4 +1,5 @@
 import os
+import re
 import random
 import pandas as pd
 from fastapi import FastAPI, Request, File, UploadFile, Form, Header
@@ -271,6 +272,7 @@ async def upload_resume(file: UploadFile = File(...), target_job_title: str = Fo
     req = ResumeRequest(resume_text=extracted_text, target_job_title=target_job_title, api_key=api_key)
     res = analyze_resume(req)
     res["filename"] = file.filename
+    res["extracted_text"] = extracted_text
     res["extracted_preview"] = extracted_text[:300] + "..." if len(extracted_text) > 300 else extracted_text
     return res
 
@@ -635,37 +637,55 @@ class JDMatchRequest(BaseModel):
     api_key: Optional[str] = None
 
 
-@app.post("/api/jd-match")
-def jd_match(req: JDMatchRequest):
-    if req.api_key or os.environ.get("OPENROUTER_API_KEY"):
-        ai_res = ai_service.evaluate_jd_match(req.resume_text, req.job_description, req.api_key)
-        if ai_res:
-            return ai_res
+_SHORT_TECH_TOKENS = {"go", "c#", "r", "js", "ts", "c", "ai", "ml", "ui", "ux", "qa", "db"}
 
-    import re
+
+def _extract_jd_tokens(text: str) -> list[str]:
     stop_words = {
         "with", "that", "this", "from", "have", "will", "your", "their", "about", "using",
         "experience", "work", "team", "skills", "role", "years", "strong", "knowledge",
-        "ability", "preferred", "required", "must", "good", "excellent", "including"
+        "ability", "preferred", "required", "must", "good", "excellent", "including",
+        "and", "for", "the", "are", "you", "our", "all", "can", "per",
     }
-    jd_tokens = [
-        w for w in re.findall(r"[a-zA-Z0-9+#.]{3,}", req.job_description.lower())
-        if w not in stop_words
-    ]
-    unique_jd = list(dict.fromkeys(jd_tokens))[:24]
+    raw_tokens = re.findall(r"[a-zA-Z0-9+#.]+", text.lower())
+    cleaned = []
+    for tok in raw_tokens:
+        # Strip leading/trailing sentence punctuation while keeping leading '.net' or trailing 'c++'/'c#'
+        tok = re.sub(r"^[.,;:!?]+|[.,;:!?]+$", "", tok)
+        if not tok or tok in stop_words:
+            continue
+        if len(tok) >= 3 or tok in _SHORT_TECH_TOKENS or any(ch in tok for ch in ("+", "#", ".")):
+            cleaned.append(tok)
+    return list(dict.fromkeys(cleaned))[:24]
+
+
+@app.post("/api/jd-match")
+def jd_match(req: JDMatchRequest):
+    ai_res = ai_service.evaluate_jd_match(req.resume_text, req.job_description, req.api_key)
+    if ai_res:
+        return ai_res
+
+    unique_jd = _extract_jd_tokens(req.job_description)
     resume_lower = req.resume_text.lower()
 
-    matched = [kw for kw in unique_jd if kw in resume_lower][:10]
-    missing = [kw for kw in unique_jd if kw not in resume_lower][:8]
-    pct = int(round((len(matched) / max(1, len(unique_jd))) * 100))
-    pct = max(25, min(96, pct))
+    def _has_token(kw: str) -> bool:
+        pattern = r"(?<![a-z0-9+#.])" + re.escape(kw) + r"(?![a-z0-9+#.])"
+        return bool(re.search(pattern, resume_lower))
+
+    matched_all = [kw for kw in unique_jd if _has_token(kw)]
+    missing_all = [kw for kw in unique_jd if not _has_token(kw)]
+    pct = int(round((len(matched_all) / max(1, len(unique_jd))) * 100))
+    pct = max(0, min(100, pct))
+
+    matched = matched_all[:10]
+    missing = missing_all[:8]
 
     return {
         "match_percentage": pct,
         "matched_keywords": matched,
         "missing_keywords": missing,
-        "strengths": f"Matched {len(matched)} key terms from the job description including {', '.join(matched[:4]) or 'core skills'}.",
-        "weaknesses": f"Missing {len(missing)} target keywords that ATS filters often look for.",
+        "strengths": f"Matched {len(matched_all)} of {len(unique_jd)} key terms from the job description including {', '.join(matched[:4]) or 'core skills'}.",
+        "weaknesses": f"Missing {len(missing_all)} target keywords that ATS filters often look for." if missing_all else "All major target keywords are covered.",
         "improvement_suggestions": f"Incorporate missing terms naturally into your experience bullets: {', '.join(missing[:5]) or 'quantified impact metrics'}.",
     }
 
@@ -684,10 +704,9 @@ def generate_cover_letter(req: OutreachRequest):
     tone = req.tone or "Formal Cover Letter"
     company = (req.company_name or "").strip() or "your team"
 
-    if req.api_key or os.environ.get("OPENROUTER_API_KEY"):
-        ai_res = ai_service.generate_outreach(req.target_role, company, req.resume_summary, tone, req.api_key)
-        if ai_res:
-            return ai_res
+    ai_res = ai_service.generate_outreach(req.target_role, company, req.resume_summary, tone, req.api_key)
+    if ai_res:
+        return ai_res
 
     summary_snippet = req.resume_summary.strip()[:220] or "hands-on engineering and problem-solving experience"
     if "DM" in tone:

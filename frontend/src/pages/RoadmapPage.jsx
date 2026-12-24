@@ -33,9 +33,9 @@ export default function RoadmapPage({ options }) {
   const [completedPhases, setCompletedPhases] = useState({});
   const [history, setHistory] = useState(() => getHistory('roadmap'));
 
-  const loadCompleted = (cur, tgt) => {
+  const loadCompleted = (storageKey) => {
     try {
-      const raw = localStorage.getItem(getCompletedStorageKey(cur, tgt));
+      const raw = localStorage.getItem(storageKey);
       setCompletedPhases(raw ? JSON.parse(raw) : {});
     } catch {
       setCompletedPhases({});
@@ -43,10 +43,11 @@ export default function RoadmapPage({ options }) {
   };
 
   const togglePhase = (idx) => {
+    const key = result?._storageKey || getCompletedStorageKey(currentRole, targetRole);
     const next = { ...completedPhases, [idx]: !completedPhases[idx] };
     setCompletedPhases(next);
     try {
-      localStorage.setItem(getCompletedStorageKey(currentRole, targetRole), JSON.stringify(next));
+      localStorage.setItem(key, JSON.stringify(next));
     } catch {}
   };
 
@@ -61,9 +62,12 @@ export default function RoadmapPage({ options }) {
         weekly_hours: parseInt(weeklyHours, 10) || 10,
         api_key: getApiKey(),
       });
-      setResult(data);
-      loadCompleted(currentRole, targetRole);
-      setHistory(saveHistory('roadmap', `${currentRole} → ${targetRole}`, data));
+      const storageKey = getCompletedStorageKey(currentRole, targetRole);
+      const payload = { ...data, _storageKey: storageKey };
+      setResult(payload);
+      loadCompleted(storageKey);
+      const dedupeKey = `${currentRole}:${targetRole}:${weeklyHours || 10}`;
+      setHistory(saveHistory('roadmap', `${currentRole} → ${targetRole}`, payload, dedupeKey));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -76,7 +80,7 @@ export default function RoadmapPage({ options }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <Card>
+      <Card className="no-print">
         <CardTitle icon={Route} subtitle="AI-tailored multi-phase learning timeline">
           Target Role Selection
         </CardTitle>
@@ -134,7 +138,14 @@ export default function RoadmapPage({ options }) {
 
         <HistoryPanel
           items={history}
-          onSelect={(saved) => setResult(saved)}
+          onSelect={(saved) => {
+            setResult(saved);
+            if (saved?._storageKey) {
+              loadCompleted(saved._storageKey);
+            } else {
+              setCompletedPhases({});
+            }
+          }}
           onClear={() => setHistory(clearHistory('roadmap'))}
         />
       </Card>
@@ -210,8 +221,10 @@ export default function RoadmapPage({ options }) {
                       </div>
                       <button
                         type="button"
+                        role="checkbox"
+                        aria-checked={isDone}
                         onClick={() => togglePhase(idx)}
-                        aria-label={`Mark phase ${idx + 1} complete`}
+                        aria-label={isDone ? `Mark phase ${idx + 1} incomplete` : `Mark phase ${idx + 1} complete`}
                         className="no-print shrink-0 text-slate-400 transition hover:text-emerald-600"
                       >
                         {isDone ? <CheckSquare className="h-4 w-4 text-emerald-500" /> : <Square className="h-4 w-4" />}
