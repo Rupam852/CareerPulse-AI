@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Brain,
   Calculator,
-  CheckCircle2,
   Compass,
   Database,
   FileText,
   Gauge,
   Github,
   Linkedin,
-  Loader2,
   Menu,
   MessageSquare,
   Route,
@@ -239,23 +237,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-                serverStatus === 'online'
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                  : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400'
-              }`}
-            >
-              {serverStatus === 'online' ? (
-                <>
-                  <CheckCircle2 className="h-3.5 w-3.5" /> API Online
-                </>
-              ) : (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Waking Up...
-                </>
-              )}
-            </span>
             <ThemeToggle />
           </div>
         </header>
