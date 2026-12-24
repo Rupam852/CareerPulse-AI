@@ -15,9 +15,9 @@ import {
 } from '../components/UiPrimitives';
 
 export default function SkillGapPage({ options }) {
-  const [currentRole, setCurrentRole] = useState('Junior Developer');
+  const [currentRole, setCurrentRole] = useState('');
   const [targetRole, setTargetRole] = useState('');
-  const [skills, setSkills] = useState('Python, Git, Basic SQL');
+  const [skills, setSkills] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
@@ -56,6 +56,7 @@ export default function SkillGapPage({ options }) {
               type="text"
               className={inputClass}
               value={currentRole}
+              placeholder="Junior Developer"
               onChange={(e) => setCurrentRole(e.target.value)}
             />
           </FormField>
@@ -71,7 +72,13 @@ export default function SkillGapPage({ options }) {
           </FormField>
 
           <FormField label="Your Existing Skills" hint="Comma separated">
-            <input type="text" className={inputClass} value={skills} onChange={(e) => setSkills(e.target.value)} />
+            <input
+              type="text"
+              className={inputClass}
+              value={skills}
+              placeholder="Python, Git, Basic SQL"
+              onChange={(e) => setSkills(e.target.value)}
+            />
           </FormField>
 
           <SubmitButton loading={loading} icon={Search}>

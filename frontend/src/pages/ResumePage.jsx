@@ -15,7 +15,7 @@ import {
 
 export default function ResumePage() {
   const fileInputRef = useRef(null);
-  const [targetRole, setTargetRole] = useState('Data Scientist');
+  const [targetRole, setTargetRole] = useState('');
   const [resumeText, setResumeText] = useState('');
   const [fileStatus, setFileStatus] = useState('');
   const [dragOver, setDragOver] = useState(false);
@@ -119,6 +119,7 @@ export default function ResumePage() {
               type="text"
               className={inputClass}
               value={targetRole}
+              placeholder="Data Scientist"
               onChange={(e) => setTargetRole(e.target.value)}
             />
           </FormField>

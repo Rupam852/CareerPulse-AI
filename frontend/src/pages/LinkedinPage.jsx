@@ -68,7 +68,7 @@ export default function LinkedinPage() {
               className={inputClass}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="e.g. https://linkedin.com/in/username or username"
+              placeholder="https://linkedin.com/in/username or username"
             />
           </FormField>
 
@@ -83,7 +83,7 @@ export default function LinkedinPage() {
                   className={inputClass}
                   value={headline}
                   onChange={(e) => setHeadline(e.target.value)}
-                  placeholder="e.g. AI Research Engineer | Full Stack Developer"
+                  placeholder="AI Research Engineer | Full Stack Developer"
                 />
               </FormField>
 
@@ -103,7 +103,7 @@ export default function LinkedinPage() {
                   className={inputClass}
                   value={certs}
                   onChange={(e) => setCerts(e.target.value)}
-                  placeholder="e.g. AWS Certified Developer, Coursera ML"
+                  placeholder="AWS Certified Developer, Coursera ML"
                 />
               </FormField>
 
@@ -113,7 +113,7 @@ export default function LinkedinPage() {
                   className={inputClass}
                   value={projects}
                   onChange={(e) => setProjects(e.target.value)}
-                  placeholder="e.g. AI Career Mentor, Portfolio Website"
+                  placeholder="AI Career Mentor, Portfolio Website"
                 />
               </FormField>
 

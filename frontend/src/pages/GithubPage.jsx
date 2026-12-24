@@ -61,7 +61,7 @@ export default function GithubPage() {
               className={inputClass}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. Rupam852 or torvalds or https://github.com/username"
+              placeholder="Enter GitHub username or profile URL"
             />
           </FormField>
           <SubmitButton loading={loading} icon={Github} variant="emerald">

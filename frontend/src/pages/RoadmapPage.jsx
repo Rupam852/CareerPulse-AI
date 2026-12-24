@@ -14,9 +14,9 @@ import {
 } from '../components/UiPrimitives';
 
 export default function RoadmapPage({ options }) {
-  const [currentRole, setCurrentRole] = useState('Data Analyst');
+  const [currentRole, setCurrentRole] = useState('');
   const [targetRole, setTargetRole] = useState('');
-  const [weeklyHours, setWeeklyHours] = useState('12');
+  const [weeklyHours, setWeeklyHours] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
@@ -56,6 +56,7 @@ export default function RoadmapPage({ options }) {
               type="text"
               className={inputClass}
               value={currentRole}
+              placeholder="Data Analyst"
               onChange={(e) => setCurrentRole(e.target.value)}
             />
           </FormField>
@@ -77,6 +78,7 @@ export default function RoadmapPage({ options }) {
               value={weeklyHours}
               min="2"
               max="40"
+              placeholder="12"
               onChange={(e) => setWeeklyHours(e.target.value)}
             />
           </FormField>

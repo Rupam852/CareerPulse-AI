@@ -27,7 +27,7 @@ ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 export default function SalaryPage({ options }) {
   const [industry, setIndustry] = useState('');
   const [jobTitle, setJobTitle] = useState('');
-  const [yearsExp, setYearsExp] = useState('3');
+  const [yearsExp, setYearsExp] = useState('');
   const [education, setEducation] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -111,6 +111,7 @@ export default function SalaryPage({ options }) {
               min="0"
               max="40"
               step="0.5"
+              placeholder="3"
               onChange={(e) => setYearsExp(e.target.value)}
             />
           </FormField>

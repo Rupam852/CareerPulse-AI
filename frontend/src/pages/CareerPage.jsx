@@ -22,10 +22,10 @@ const WORK_STYLES = [
 
 export default function CareerPage({ options }) {
   const [education, setEducation] = useState('');
-  const [yearsExp, setYearsExp] = useState('2');
+  const [yearsExp, setYearsExp] = useState('');
   const [workStyle, setWorkStyle] = useState(WORK_STYLES[0]);
-  const [interests, setInterests] = useState('Technology, Data Analysis, Problem Solving');
-  const [skills, setSkills] = useState('Python, SQL, Statistics, Excel');
+  const [interests, setInterests] = useState('');
+  const [skills, setSkills] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [matches, setMatches] = useState(null);
@@ -78,6 +78,7 @@ export default function CareerPage({ options }) {
               value={yearsExp}
               min="0"
               max="40"
+              placeholder="2"
               onChange={(e) => setYearsExp(e.target.value)}
             />
           </FormField>
@@ -97,12 +98,19 @@ export default function CareerPage({ options }) {
               type="text"
               className={inputClass}
               value={interests}
+              placeholder="Technology, Data Analysis, Problem Solving"
               onChange={(e) => setInterests(e.target.value)}
             />
           </FormField>
 
           <FormField label="Current Skills" hint="Comma separated">
-            <input type="text" className={inputClass} value={skills} onChange={(e) => setSkills(e.target.value)} />
+            <input
+              type="text"
+              className={inputClass}
+              value={skills}
+              placeholder="Python, SQL, Statistics, Excel"
+              onChange={(e) => setSkills(e.target.value)}
+            />
           </FormField>
 
           <SubmitButton loading={loading} icon={Brain}>
