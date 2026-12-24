@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Brain, Compass, Target } from 'lucide-react';
 import { apiPost } from '../lib/api';
 import {
+  Badge,
   Card,
   CardTitle,
+  EmptyState,
   ErrorBanner,
   FormField,
   ResultSpinner,
@@ -55,7 +57,9 @@ export default function CareerPage({ options }) {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <CardTitle icon={Compass}>Your Career Profile</CardTitle>
+        <CardTitle icon={Compass} subtitle="TF-IDF similarity matching on your background">
+          Your Career Profile
+        </CardTitle>
         <form onSubmit={handleSubmit}>
           <FormField label="Education Level">
             <select className={inputClass} value={education} onChange={(e) => setEducation(e.target.value)}>
@@ -97,7 +101,7 @@ export default function CareerPage({ options }) {
             />
           </FormField>
 
-          <FormField label="Current Skills (comma separated)">
+          <FormField label="Current Skills" hint="Comma separated">
             <input type="text" className={inputClass} value={skills} onChange={(e) => setSkills(e.target.value)} />
           </FormField>
 
@@ -108,28 +112,39 @@ export default function CareerPage({ options }) {
       </Card>
 
       <Card>
-        <CardTitle icon={Target} iconColor="text-emerald-500">
+        <CardTitle
+          icon={Target}
+          iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          subtitle="Top ML-ranked career tracks"
+        >
           Recommended Matches
         </CardTitle>
         <ErrorBanner error={error} />
         {loading && <ResultSpinner message="Matching Best Career Paths..." />}
+        {!loading && !matches && (
+          <EmptyState
+            icon={Target}
+            title="Ready to match"
+            description="Fill in your skills and interests to discover top matching career paths with confidence scores."
+          />
+        )}
         {!loading && matches && (
           <div className="space-y-3">
             {matches.map((item, idx) => (
               <div
                 key={`${item.career_title}-${idx}`}
-                className="rounded-xl border border-slate-200 border-l-4 border-l-indigo-500 bg-slate-50/70 p-4 dark:border-slate-800 dark:border-l-indigo-400 dark:bg-slate-950/50"
+                className="rounded-xl border border-slate-200 border-l-4 border-l-indigo-600 bg-slate-50/70 p-4 dark:border-slate-800 dark:border-l-indigo-400 dark:bg-slate-950/50"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-bold text-slate-900 dark:text-slate-100">
+                  <h4 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
                     #{idx + 1} {item.career_title}
                   </h4>
-                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <Badge tone="success" className="font-mono-num">
                     {item.match_score}% Match
-                  </span>
+                  </Badge>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">{item.reasoning}</p>
-                <div className="mt-2 text-xs text-cyan-600 dark:text-cyan-400">
+                <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{item.reasoning}</p>
+                <div className="mt-2 text-xs font-medium text-cyan-600 dark:text-cyan-400">
                   Alternative: {item.alternative_recommendation}
                 </div>
               </div>

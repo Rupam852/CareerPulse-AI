@@ -4,8 +4,10 @@ import { apiPost, apiUpload, getApiKey } from '../lib/api';
 import {
   Card,
   CardTitle,
+  EmptyState,
   ErrorBanner,
   FormField,
+  MetricTile,
   ResultSpinner,
   SubmitButton,
   inputClass,
@@ -66,7 +68,9 @@ export default function ResumePage() {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <CardTitle icon={FileText}>Upload PDF/DOCX Resume or Paste Text</CardTitle>
+        <CardTitle icon={FileText} subtitle="Upload PDF/DOCX or paste resume text">
+          Resume ATS &amp; Document Upload
+        </CardTitle>
 
         <div
           role="button"
@@ -87,11 +91,11 @@ export default function ResumePage() {
           }}
           className={`mb-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition ${
             dragOver
-              ? 'border-indigo-500 bg-indigo-500/15'
-              : 'border-indigo-500/30 bg-indigo-500/5 hover:border-indigo-500/60'
+              ? 'border-indigo-500 bg-indigo-500/10'
+              : 'border-slate-300 bg-slate-50/70 hover:border-indigo-500/60 dark:border-slate-700 dark:bg-slate-950/50'
           }`}
         >
-          <CloudUpload className="mb-2 h-8 w-8 text-indigo-500" />
+          <CloudUpload className="mb-2 h-7 w-7 text-indigo-600 dark:text-indigo-400" />
           <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Click or Drag Resume File (.pdf, .docx, .txt)
           </div>
@@ -119,7 +123,7 @@ export default function ResumePage() {
             />
           </FormField>
 
-          <FormField label="Resume Text / Summary (Auto-populated from upload)">
+          <FormField label="Resume Text / Summary" hint="Auto-populated from upload">
             <textarea
               className={inputClass}
               rows={6}
@@ -136,38 +140,42 @@ export default function ResumePage() {
       </Card>
 
       <Card>
-        <CardTitle icon={BarChart2} iconColor="text-emerald-500">
+        <CardTitle
+          icon={BarChart2}
+          iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          subtitle="Compatibility score, strengths & improvements"
+        >
           ATS Score &amp; AI Analysis
         </CardTitle>
         <ErrorBanner error={error} />
         {loading && <ResultSpinner message="Evaluating Resume for ATS Compatibility..." />}
+        {!loading && !result && (
+          <EmptyState
+            icon={BarChart2}
+            title="No resume evaluated yet"
+            description="Upload a PDF/DOCX resume or paste your text to receive an instant ATS compatibility audit."
+          />
+        )}
         {!loading && result && (
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+          <div className="space-y-4">
             <div className="text-xs font-medium text-cyan-600 dark:text-cyan-400">
               Evaluated via: {result.source || 'AI Engine'}
             </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">ATS Compatibility</div>
-                <div className="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
-                  {result.ats_score}/100
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Overall Rating</div>
-                <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{result.overall_rating}</div>
-              </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <MetricTile label="ATS Compatibility" value={`${result.ats_score}/100`} tone="primary" />
+              <MetricTile label="Overall Rating" value={result.overall_rating} tone="success" />
             </div>
-            <p className="text-xs leading-relaxed text-emerald-700 dark:text-emerald-300">
-              <strong>Strengths:</strong> {result.strengths}
-            </p>
-            <p className="text-xs leading-relaxed text-rose-700 dark:text-rose-300">
-              <strong>Areas to Improve:</strong> {result.weaknesses}
-            </p>
-            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              <strong className="text-slate-800 dark:text-slate-200">Action Plan:</strong>{' '}
-              {result.improvement_suggestions}
-            </p>
+            <div className="space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-950/50">
+              <p className="text-emerald-700 dark:text-emerald-300">
+                <strong>Strengths:</strong> {result.strengths}
+              </p>
+              <p className="text-rose-700 dark:text-rose-300">
+                <strong>Areas to Improve:</strong> {result.weaknesses}
+              </p>
+              <p className="text-slate-700 dark:text-slate-300">
+                <strong>Action Plan:</strong> {result.improvement_suggestions}
+              </p>
+            </div>
           </div>
         )}
       </Card>

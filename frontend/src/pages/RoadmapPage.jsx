@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Award, BookOpen, Clock, Flag, Laptop, Map, Route, Signal } from 'lucide-react';
 import { apiPost, getApiKey } from '../lib/api';
 import {
+  Badge,
   Card,
   CardTitle,
+  EmptyState,
   ErrorBanner,
   FormField,
   ResultSpinner,
@@ -45,7 +47,9 @@ export default function RoadmapPage({ options }) {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <CardTitle icon={Route}>Target Role Selection</CardTitle>
+        <CardTitle icon={Route} subtitle="AI-tailored multi-phase learning timeline">
+          Target Role Selection
+        </CardTitle>
         <form onSubmit={handleSubmit}>
           <FormField label="Current Role">
             <input
@@ -66,7 +70,7 @@ export default function RoadmapPage({ options }) {
             </select>
           </FormField>
 
-          <FormField label="Weekly Commitment (Hours)">
+          <FormField label="Weekly Commitment" hint="Hours per week">
             <input
               type="number"
               className={inputClass}
@@ -84,53 +88,61 @@ export default function RoadmapPage({ options }) {
       </Card>
 
       <Card>
-        <CardTitle icon={Route} iconColor="text-emerald-500">
+        <CardTitle
+          icon={Route}
+          iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          subtitle="Phases, resources & portfolio projects"
+        >
           Step-by-Step Learning Timeline
         </CardTitle>
         <ErrorBanner error={error} />
         {loading && <ResultSpinner message="Building Custom AI Career Roadmap..." />}
+        {!loading && !result && (
+          <EmptyState
+            icon={Map}
+            title="No roadmap generated yet"
+            description="Choose your target role and weekly study hours to generate a structured learning plan."
+          />
+        )}
         {!loading && result && (
           <div className="space-y-4">
             <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
               Generated via: {result.source || 'AI Mentor'}
             </div>
 
-            <div className="flex flex-wrap gap-2 text-xs font-medium">
-              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-3 py-1 text-indigo-700 dark:text-indigo-300">
-                <Clock className="h-3.5 w-3.5" /> Duration: {result.total_duration_months} Months
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-3 py-1 text-cyan-700 dark:text-cyan-300">
-                <Award className="h-3.5 w-3.5" /> {result.target_certification}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-700 dark:text-emerald-300">
-                <Signal className="h-3.5 w-3.5" /> {result.difficulty_level}
-              </span>
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="primary" icon={Clock}>
+                {result.total_duration_months} Months
+              </Badge>
+              <Badge tone="cyan" icon={Award}>
+                {result.target_certification}
+              </Badge>
+              <Badge tone="success" icon={Signal}>
+                {result.difficulty_level}
+              </Badge>
             </div>
 
             <div className="space-y-3">
               {(result.phases || []).map((p, idx) => (
                 <div
                   key={`${p.phase_name}-${idx}`}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
+                  className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
                 >
-                  <div className="text-sm font-bold text-cyan-600 dark:text-cyan-400">
+                  <div className="font-display text-sm font-bold text-indigo-600 dark:text-indigo-400">
                     {p.phase_name || `Phase ${idx + 1}`}
                   </div>
-                  {p.description && <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{p.description}</p>}
+                  {p.description && <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{p.description}</p>}
                   {p.key_skills?.length > 0 && (
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                       {p.key_skills.map((sk) => (
-                        <span
-                          key={sk}
-                          className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs dark:border-slate-700 dark:bg-slate-800"
-                        >
+                        <Badge key={sk} tone="neutral">
                           {sk}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   )}
                   {p.recommended_resources && (
-                    <div className="mt-2.5 flex items-start gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                    <div className="mt-2.5 flex items-start gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
                       <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <span>
                         <strong>Resources:</strong> {p.recommended_resources}
@@ -138,7 +150,7 @@ export default function RoadmapPage({ options }) {
                     </div>
                   )}
                   {p.project_idea && (
-                    <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-indigo-500/20 bg-indigo-500/10 p-2 text-xs text-indigo-700 dark:text-indigo-300">
+                    <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-indigo-500/20 bg-indigo-500/10 p-2.5 text-xs text-indigo-700 dark:text-indigo-300">
                       <Laptop className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <span>
                         <strong>Portfolio Project:</strong> {p.project_idea}
@@ -150,11 +162,11 @@ export default function RoadmapPage({ options }) {
             </div>
 
             {result.milestones?.length > 0 && (
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
-                <div className="mb-2 text-xs font-bold text-amber-600 dark:text-amber-400">Key Target Milestones:</div>
-                <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+                <div className="mb-2 text-xs font-bold text-amber-600 dark:text-amber-400">Key Target Milestones</div>
+                <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                   {result.milestones.map((m) => (
-                    <li key={m} className="flex items-start gap-1.5">
+                    <li key={m} className="flex items-start gap-2">
                       <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
                       <span>{m}</span>
                     </li>
@@ -164,7 +176,7 @@ export default function RoadmapPage({ options }) {
             )}
 
             {result.career_tips && (
-              <div className="border-l-4 border-cyan-500 pl-3 text-xs text-slate-600 dark:text-slate-400">
+              <div className="border-l-4 border-cyan-500 pl-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 <strong className="text-slate-800 dark:text-slate-200">Mentor Career Advice:</strong>{' '}
                 {result.career_tips}
               </div>

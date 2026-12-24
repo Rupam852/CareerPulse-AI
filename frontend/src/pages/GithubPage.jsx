@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { Flame, GitFork, Github, Medal, Star, Users } from 'lucide-react';
 import { apiPost, getApiKey } from '../lib/api';
 import {
+  Badge,
   Card,
   CardTitle,
+  EmptyState,
   ErrorBanner,
   FormField,
+  MetricTile,
   ResultSpinner,
   SubmitButton,
   inputClass,
@@ -44,7 +47,13 @@ export default function GithubPage() {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <CardTitle icon={Github}>Live GitHub Profile &amp; Repos Fetcher</CardTitle>
+        <CardTitle
+          icon={Github}
+          iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          subtitle="Real-time GitHub REST API + AI code audit"
+        >
+          Live GitHub Profile &amp; Repos Fetcher
+        </CardTitle>
         <form onSubmit={handleSubmit}>
           <FormField label="GitHub Username or URL">
             <input
@@ -55,25 +64,36 @@ export default function GithubPage() {
               placeholder="e.g. Rupam852 or torvalds or https://github.com/username"
             />
           </FormField>
-          <SubmitButton loading={loading} icon={Github} gradient="from-emerald-600 to-green-600">
+          <SubmitButton loading={loading} icon={Github} variant="emerald">
             Fetch Live GitHub Stats &amp; Audit
           </SubmitButton>
         </form>
       </Card>
 
       <Card>
-        <CardTitle icon={Medal} iconColor="text-emerald-500">
+        <CardTitle
+          icon={Medal}
+          iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          subtitle="Developer score, grade & repository insights"
+        >
           Live Developer Audit &amp; Stats
         </CardTitle>
         <ErrorBanner error={error} />
         {loading && <ResultSpinner message="Fetching Live GitHub Data & AI Audit..." />}
+        {!loading && !result && (
+          <EmptyState
+            icon={Github}
+            title="No repository audit yet"
+            description="Enter any public GitHub username or profile URL to analyze repositories, stars, and code quality."
+          />
+        )}
         {!loading && result && (
           <div className="space-y-4">
             <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
               Evaluated via: {result.source || 'Live GitHub API'}
             </div>
 
-            <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50">
+            <div className="flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50">
               {metrics.avatar_url && (
                 <img
                   src={metrics.avatar_url}
@@ -82,7 +102,7 @@ export default function GithubPage() {
                 />
               )}
               <div>
-                <h4 className="font-bold text-slate-900 dark:text-slate-100">
+                <h4 className="font-display font-bold text-slate-900 dark:text-slate-100">
                   {metrics.full_name || metrics.github_username}
                 </h4>
                 <div className="text-xs text-slate-500 dark:text-slate-400">@{metrics.github_username}</div>
@@ -90,55 +110,43 @@ export default function GithubPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6">
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Developer Score</div>
-                <div className="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
-                  {devScore} <span className="text-sm font-normal text-slate-400">/ 100</span>
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Code Grade</div>
-                <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{codeGrade}</div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Developer Tier</div>
-                <div className="text-sm font-bold text-cyan-600 dark:text-cyan-400">{devTier}</div>
-              </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <MetricTile label="Developer Score" value={`${devScore}/100`} tone="primary" />
+              <MetricTile label="Code Grade" value={codeGrade} tone="success" />
+              <MetricTile label="Developer Tier" value={devTier} tone="cyan" />
             </div>
 
-            <div className="flex flex-wrap gap-2 text-xs font-medium">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-600 dark:text-emerald-400">
-                <GitFork className="h-3.5 w-3.5" /> Repos: {metrics.public_repos}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1 text-amber-600 dark:text-amber-400">
-                <Star className="h-3.5 w-3.5" /> Stars: {metrics.total_stars}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-3 py-1 text-indigo-600 dark:text-indigo-400">
-                <Users className="h-3.5 w-3.5" /> Followers: {metrics.followers}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-3 py-1 text-cyan-600 dark:text-cyan-400">
-                <Flame className="h-3.5 w-3.5" /> Top Repo: {metrics.top_repository}
-              </span>
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="success" icon={GitFork}>
+                Repos: {metrics.public_repos}
+              </Badge>
+              <Badge tone="warning" icon={Star}>
+                Stars: {metrics.total_stars}
+              </Badge>
+              <Badge tone="primary" icon={Users}>
+                Followers: {metrics.followers}
+              </Badge>
+              <Badge tone="cyan" icon={Flame}>
+                Top Repo: {metrics.top_repository}
+              </Badge>
             </div>
 
             {topTechs.length > 0 && (
               <div>
-                <div className="mb-1.5 text-xs text-slate-500 dark:text-slate-400">Detected Technologies:</div>
+                <div className="mb-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Detected Technologies
+                </div>
                 <div className="flex flex-wrap gap-1.5">
                   {topTechs.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs dark:border-slate-700 dark:bg-slate-800"
-                    >
+                    <Badge key={t} tone="neutral">
                       {t}
-                    </span>
+                    </Badge>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-950/50">
+            <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-950/50">
               <p className="text-emerald-700 dark:text-emerald-300">
                 <strong>Strengths:</strong> {result.strengths}
               </p>

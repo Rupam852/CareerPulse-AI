@@ -13,8 +13,10 @@ import { apiPost } from '../lib/api';
 import {
   Card,
   CardTitle,
+  EmptyState,
   ErrorBanner,
   FormField,
+  MetricTile,
   ResultSpinner,
   SubmitButton,
   inputClass,
@@ -67,7 +69,7 @@ export default function SalaryPage({ options }) {
               Number((result.predicted_salary_inr / 100000).toFixed(2)),
               Number((result.max_salary_inr / 100000).toFixed(2)),
             ],
-            backgroundColor: ['rgba(6, 182, 212, 0.6)', 'rgba(99, 102, 241, 0.85)', 'rgba(16, 185, 129, 0.6)'],
+            backgroundColor: ['rgba(8, 145, 178, 0.7)', 'rgba(79, 70, 229, 0.9)', 'rgba(5, 150, 105, 0.7)'],
             borderRadius: 8,
           },
         ],
@@ -77,7 +79,9 @@ export default function SalaryPage({ options }) {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <CardTitle icon={Sliders}>Input Candidate Profile</CardTitle>
+        <CardTitle icon={Sliders} subtitle="Configure role, experience & education">
+          Input Candidate Profile
+        </CardTitle>
         <form onSubmit={handleSubmit}>
           <FormField label="Industry">
             <select className={inputClass} value={industry} onChange={(e) => setIndustry(e.target.value)}>
@@ -128,28 +132,40 @@ export default function SalaryPage({ options }) {
       </Card>
 
       <Card>
-        <CardTitle icon={BarChart3} iconColor="text-emerald-500">
+        <CardTitle
+          icon={BarChart3}
+          iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          subtitle="Random Forest compensation estimate"
+        >
           ML Salary Estimate
         </CardTitle>
         <ErrorBanner error={error} />
         {loading && <ResultSpinner message="Calculating Salary Estimate..." />}
+        {!loading && !result && (
+          <EmptyState
+            icon={BarChart3}
+            title="No prediction yet"
+            description="Select your industry, job title, and experience on the left to estimate INR & USD packages."
+          />
+        )}
         {!loading && result && (
-          <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-            <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">Estimated Annual Package (INR &amp; USD)</div>
-              <div className="mt-1 text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
-                {result.formatted_salary_inr}
-              </div>
-              <div className="mt-1 text-xs font-medium text-cyan-600 dark:text-cyan-400">
-                Equivalent USD: {result.formatted_salary_usd}
-              </div>
-              <div className="mt-2 text-sm text-slate-700 dark:text-slate-300">
-                Confidence Range:{' '}
-                <strong className="text-emerald-600 dark:text-emerald-400">{result.range_inr}</strong>
-              </div>
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <MetricTile
+                label="Estimated Annual (INR)"
+                value={result.formatted_salary_inr}
+                sub={`USD: ${result.formatted_salary_usd}`}
+                tone="primary"
+              />
+              <MetricTile
+                label="Confidence Range"
+                value={result.range_inr}
+                sub="Model confidence band"
+                tone="success"
+              />
             </div>
             {chartData && (
-              <div className="h-48">
+              <div className="h-52 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-950/50">
                 <Bar
                   data={chartData}
                   options={{

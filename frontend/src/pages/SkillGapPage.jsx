@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { GitBranch, ListChecks, Search } from 'lucide-react';
 import { apiPost } from '../lib/api';
 import {
+  Badge,
   Card,
   CardTitle,
+  EmptyState,
   ErrorBanner,
   FormField,
+  MetricTile,
   ResultSpinner,
   SubmitButton,
   inputClass,
@@ -44,7 +47,9 @@ export default function SkillGapPage({ options }) {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <CardTitle icon={GitBranch}>Role Transition Setup</CardTitle>
+        <CardTitle icon={GitBranch} subtitle="Compare current skills against target role">
+          Role Transition Setup
+        </CardTitle>
         <form onSubmit={handleSubmit}>
           <FormField label="Current Role">
             <input
@@ -65,7 +70,7 @@ export default function SkillGapPage({ options }) {
             </select>
           </FormField>
 
-          <FormField label="Your Existing Skills">
+          <FormField label="Your Existing Skills" hint="Comma separated">
             <input type="text" className={inputClass} value={skills} onChange={(e) => setSkills(e.target.value)} />
           </FormField>
 
@@ -76,46 +81,52 @@ export default function SkillGapPage({ options }) {
       </Card>
 
       <Card>
-        <CardTitle icon={ListChecks} iconColor="text-emerald-500">
+        <CardTitle
+          icon={ListChecks}
+          iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          subtitle="Readiness score and missing competencies"
+        >
           Gap Diagnosis &amp; Action Plan
         </CardTitle>
         <ErrorBanner error={error} />
         {loading && <ResultSpinner message="Analyzing Skill Gap & Readiness..." />}
+        {!loading && !result && (
+          <EmptyState
+            icon={ListChecks}
+            title="No gap report yet"
+            description="Enter your current role and existing skills to see readiness percentage and missing skills."
+          />
+        )}
         {!loading && result && (
-          <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-            <div className="flex flex-wrap items-center gap-6">
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Readiness Score</div>
-                <div className="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
-                  {result.readiness_percentage}%
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Est. Months to Bridge</div>
-                <div className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
-                  {result.estimated_months_to_close_gap} Months
-                </div>
-              </div>
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <MetricTile
+                label="Readiness Score"
+                value={`${result.readiness_percentage}%`}
+                tone="primary"
+              />
+              <MetricTile
+                label="Est. Time to Bridge"
+                value={`${result.estimated_months_to_close_gap} Months`}
+                tone="cyan"
+              />
             </div>
 
             <div>
               <div className="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
-                Missing Critical Skills:
+                Missing Critical Skills
               </div>
               <div className="flex flex-wrap gap-2">
                 {(result.missing_skills || []).map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-600 dark:text-rose-400"
-                  >
+                  <Badge key={skill} tone="danger">
                     {skill}
-                  </span>
+                  </Badge>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-              <strong className="block mb-1 text-slate-900 dark:text-slate-100">Recommended Learning Strategy:</strong>
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
+              <strong className="mb-1 block text-slate-900 dark:text-slate-100">Recommended Learning Strategy:</strong>
               {result.recommended_resources}
             </div>
           </div>

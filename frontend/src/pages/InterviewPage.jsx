@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Award, ListChecks, Medal, MessageSquare, PlayCircle } from 'lucide-react';
 import { apiPost, getApiKey } from '../lib/api';
 import {
+  Badge,
   Card,
   CardTitle,
+  EmptyState,
   ErrorBanner,
   FormField,
+  MetricTile,
   ResultSpinner,
   SubmitButton,
   inputClass,
@@ -84,7 +87,9 @@ export default function InterviewPage({ options }) {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <CardTitle icon={MessageSquare}>Target Role &amp; Practice Question</CardTitle>
+        <CardTitle icon={MessageSquare} subtitle="Generate role-specific questions & grade answers">
+          Target Role &amp; Practice Question
+        </CardTitle>
         <form onSubmit={handleFetchQuestions} className="mb-6">
           <FormField label="Target Job Title">
             <select className={inputClass} value={role} onChange={(e) => setRole(e.target.value)}>
@@ -112,7 +117,11 @@ export default function InterviewPage({ options }) {
         </form>
 
         <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-          <CardTitle icon={Award} iconColor="text-emerald-500">
+          <CardTitle
+            icon={Award}
+            iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+            subtitle="Click any question or write your own"
+          >
             Practice &amp; Grade Your Answer
           </CardTitle>
           <form onSubmit={handleEvaluateAnswer}>
@@ -126,7 +135,7 @@ export default function InterviewPage({ options }) {
               />
             </FormField>
 
-            <FormField label="Type / Paste Your Answer">
+            <FormField label="Your Answer">
               <textarea
                 ref={answerRef}
                 className={inputClass}
@@ -137,7 +146,7 @@ export default function InterviewPage({ options }) {
               />
             </FormField>
 
-            <SubmitButton loading={evalLoading} icon={Medal} gradient="from-emerald-600 to-cyan-600">
+            <SubmitButton loading={evalLoading} icon={Medal} variant="emerald">
               Grade Answer with AI
             </SubmitButton>
           </form>
@@ -145,27 +154,24 @@ export default function InterviewPage({ options }) {
       </Card>
 
       <Card>
-        <CardTitle icon={ListChecks} iconColor="text-emerald-500">
+        <CardTitle
+          icon={ListChecks}
+          iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          subtitle="Interactive question bank & AI feedback"
+        >
           Question List &amp; AI Answer Grade
         </CardTitle>
         <ErrorBanner error={qError || evalError} />
 
         {evalLoading && <ResultSpinner message="Grading Answer with AI Models..." />}
         {!evalLoading && evalResult && (
-          <div className="mb-5 space-y-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-4">
+          <div className="mb-5 space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
             <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
               Evaluated via: {evalResult.source || 'AI Engine'}
             </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Answer Score</div>
-                <div className="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
-                  {evalResult.score_out_of_10} / 10
-                </div>
-              </div>
-              <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                {evalResult.performance_tier}
-              </span>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <MetricTile label="Answer Score" value={`${evalResult.score_out_of_10} / 10`} tone="primary" />
+              <MetricTile label="Performance Tier" value={evalResult.performance_tier} tone="success" />
             </div>
             <p className="text-xs text-emerald-700 dark:text-emerald-300">
               <strong>Strengths:</strong> {evalResult.strengths}
@@ -176,7 +182,7 @@ export default function InterviewPage({ options }) {
             <p className="text-xs text-slate-600 dark:text-slate-400">
               <strong>Feedback:</strong> {evalResult.constructive_feedback}
             </p>
-            <div className="rounded-lg border-l-4 border-cyan-500 bg-slate-900/5 p-3 text-xs dark:bg-slate-950/70">
+            <div className="rounded-lg border-l-4 border-cyan-500 bg-slate-900/5 p-3 text-xs leading-relaxed dark:bg-slate-950/70">
               <strong className="text-cyan-600 dark:text-cyan-400">Model Answer:</strong>
               <div className="mt-1 text-slate-700 dark:text-slate-300">{evalResult.ideal_model_answer}</div>
             </div>
@@ -184,6 +190,13 @@ export default function InterviewPage({ options }) {
         )}
 
         {qLoading && <ResultSpinner message="Fetching 10+ AI Interview Question Bank..." />}
+        {!qLoading && !questionsData && !evalResult && (
+          <EmptyState
+            icon={ListChecks}
+            title="No questions loaded"
+            description="Select a job title and category on the left to load 10+ interview and coding questions."
+          />
+        )}
         {!qLoading && questionsData && (
           <div className="space-y-2.5">
             <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -197,15 +210,12 @@ export default function InterviewPage({ options }) {
                   setActiveQuestion(q.question_text);
                   answerRef.current?.focus();
                 }}
-                className="w-full rounded-xl border border-slate-200 border-l-4 border-l-indigo-500 bg-slate-50/70 p-3.5 text-left transition hover:border-indigo-500/50 dark:border-slate-800 dark:bg-slate-950/50"
+                className="w-full rounded-xl border border-slate-200/90 border-l-4 border-l-indigo-600 bg-slate-50/70 p-3.5 text-left transition hover:border-indigo-500/50 dark:border-slate-800 dark:bg-slate-950/50"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="rounded-full bg-slate-200/70 px-2.5 py-0.5 font-medium dark:bg-slate-800">
-                    Q{idx + 1}: {q.question_type} •{' '}
-                    <strong className={q.difficulty_level === 'Hard' ? 'text-rose-500' : 'text-emerald-500'}>
-                      {q.difficulty_level}
-                    </strong>
-                  </span>
+                  <Badge tone={q.difficulty_level === 'Hard' ? 'danger' : 'success'}>
+                    Q{idx + 1}: {q.question_type} • {q.difficulty_level}
+                  </Badge>
                   <span className="font-semibold text-indigo-600 dark:text-indigo-400">Practice</span>
                 </div>
                 <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">{q.question_text}</div>

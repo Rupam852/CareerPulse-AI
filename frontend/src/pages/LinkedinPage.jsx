@@ -4,8 +4,10 @@ import { apiPost, getApiKey } from '../lib/api';
 import {
   Card,
   CardTitle,
+  EmptyState,
   ErrorBanner,
   FormField,
+  MetricTile,
   ResultSpinner,
   SubmitButton,
   inputClass,
@@ -52,7 +54,11 @@ export default function LinkedinPage() {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <CardTitle icon={Linkedin} iconColor="text-sky-600">
+        <CardTitle
+          icon={Linkedin}
+          iconBg="bg-sky-500/10 text-sky-600 dark:text-sky-400"
+          subtitle="SEO & recruiter-readiness profile audit"
+        >
           Comprehensive LinkedIn Profile Audit
         </CardTitle>
         <form onSubmit={handleSubmit}>
@@ -66,8 +72,8 @@ export default function LinkedinPage() {
             />
           </FormField>
 
-          <details className="mb-4 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
-            <summary className="cursor-pointer text-xs font-semibold text-cyan-600 dark:text-cyan-400">
+          <details className="mb-4 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
+            <summary className="cursor-pointer text-xs font-semibold text-sky-600 dark:text-sky-400">
               Optional: Customize Headline, Certifications &amp; Projects for Deeper AI Audit
             </summary>
             <div className="mt-3">
@@ -121,18 +127,29 @@ export default function LinkedinPage() {
             </div>
           </details>
 
-          <SubmitButton loading={loading} icon={Linkedin} gradient="from-sky-600 to-indigo-600">
+          <SubmitButton loading={loading} icon={Linkedin} variant="sky">
             Audit LinkedIn Profile with AI
           </SubmitButton>
         </form>
       </Card>
 
       <Card>
-        <CardTitle icon={Star} iconColor="text-amber-500">
+        <CardTitle
+          icon={Star}
+          iconBg="bg-amber-500/10 text-amber-600 dark:text-amber-400"
+          subtitle="Completeness score & optimization tips"
+        >
           Profile Score &amp; Recommendations
         </CardTitle>
         <ErrorBanner error={error} />
         {loading && <ResultSpinner message="Auditing LinkedIn Profile with AI..." />}
+        {!loading && !result && (
+          <EmptyState
+            icon={Linkedin}
+            title="No profile audited yet"
+            description="Enter a LinkedIn profile URL or handle to receive completeness scoring and recruiter SEO tips."
+          />
+        )}
         {!loading && result && (
           <div className="space-y-4">
             <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -149,7 +166,7 @@ export default function LinkedinPage() {
               </div>
             )}
 
-            <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-4">
+            <div className="rounded-xl border border-sky-500/25 bg-sky-500/5 p-4">
               <div className="flex items-center gap-3">
                 {result.avatar_url && (
                   <img
@@ -184,18 +201,12 @@ export default function LinkedinPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6">
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Completeness Score</div>
-                <div className="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">{score}%</div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Rating</div>
-                <div className="text-lg font-bold text-cyan-600 dark:text-cyan-400">{rating}</div>
-              </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <MetricTile label="Completeness Score" value={`${score}%`} tone="primary" />
+              <MetricTile label="Rating" value={rating} tone="cyan" />
             </div>
 
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-950/50">
+            <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-950/50">
               <p className="text-emerald-700 dark:text-emerald-300">
                 <strong>Strengths:</strong> {result.strengths}
               </p>
