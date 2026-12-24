@@ -28,7 +28,7 @@ app.add_middleware(
 def startup_event():
     ml_engine.train_or_load_models()
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def read_root():
     return {
         "status": "online",
@@ -41,7 +41,7 @@ def read_root():
 def get_options():
     return data_loader.get_unique_options()
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health_check():
     return {
         "status": "online",
