@@ -148,7 +148,7 @@ export default function App() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-200/90 bg-white px-4 py-5 transition-transform duration-200 lg:static lg:translate-x-0 dark:border-slate-800/90 dark:bg-slate-900/95 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-slate-200/90 bg-white px-5 py-6 transition-transform duration-200 lg:static lg:translate-x-0 dark:border-slate-800/90 dark:bg-slate-900/95 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -177,10 +177,10 @@ export default function App() {
         <nav aria-label="Primary navigation" onScroll={handleAutoScroll} className="auto-scrollbar flex-1 space-y-5 overflow-y-auto">
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
-              <div className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {group.title}
               </div>
-              <ul className="space-y-1">
+              <ul className="space-y-1.5">
                 {group.items.map(({ id, label, icon: Icon }) => {
                   const active = activeTab === id;
                   return (
@@ -188,13 +188,13 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleSelectTab(id)}
-                        className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition ${
+                        className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
                           active
                             ? 'bg-indigo-600 text-white shadow-xs shadow-indigo-600/20'
                             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-100'
                         }`}
                       >
-                        <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`} />
+                        <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`} />
                         <span className="truncate">{label}</span>
                       </button>
                     </li>
