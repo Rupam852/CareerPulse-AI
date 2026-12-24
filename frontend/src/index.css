@@ -2,6 +2,26 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Eye-Comfort Figma-inspired Palette (Low-glare Light & Soft Charcoal Dark) */
+@theme {
+  --color-slate-50: #f5f6f8;
+  --color-slate-100: #eceef2;
+  --color-slate-200: #dfe3ec;
+  --color-slate-300: #cbd2e0;
+  --color-slate-400: #8b95a7;
+  --color-slate-500: #636e82;
+  --color-slate-600: #4b5568;
+  --color-slate-700: #2b3344;
+  --color-slate-800: #212836;
+  --color-slate-900: #161b24;
+  --color-slate-950: #0f131a;
+
+  --color-indigo-400: #818cf8;
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+}
+
 :root {
   color-scheme: light dark;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;

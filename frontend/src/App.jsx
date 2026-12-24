@@ -134,7 +134,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 lg:h-screen lg:overflow-hidden dark:bg-[#090d16] dark:text-slate-100">
+    <div className="flex min-h-screen bg-slate-50 text-slate-900 lg:h-screen lg:overflow-hidden dark:bg-slate-950 dark:text-slate-100">
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
@@ -216,7 +216,7 @@ export default function App() {
 
       {/* Main Content */}
       <div onScroll={handleAutoScroll} className="auto-scrollbar flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-y-auto">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 bg-white/80 px-6 py-3.5 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#090d16]/85">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 bg-slate-50/85 px-6 py-3.5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-950/85">
           <div className="flex items-center gap-3">
             <button
               type="button"
