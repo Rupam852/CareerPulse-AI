@@ -157,9 +157,9 @@ export default function App() {
             </div>
             <div>
               <div className="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                AI Career Mentor
+                CareerPulse AI
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">ML &amp; AI Platform</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Career Intelligence</div>
             </div>
           </div>
           <button

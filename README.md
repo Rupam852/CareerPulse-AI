@@ -1,10 +1,10 @@
-# 🧠 AI Career Mentor — Enterprise AI & ML Career Intelligence Platform
+# 🧠 CareerPulse AI — Career Intelligence Platform
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100.0+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.2.0+-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 
-**AI Career Mentor** is an advanced, production-ready **Hybrid AI & Machine Learning Career Intelligence Platform**. It combines **8 Kaggle Datasets (~1.6 Million Training Rows)** with a **5-Tier OpenRouter AI Model Fallback Chain** (`Llama 3.3 70B` ➔ `DeepSeek V3` ➔ `GPT-4o Mini` ➔ `Qwen 2.5 Coder` ➔ `Llama 3.1 8B`) to provide personalized career recommendations, salary estimations, ATS resume evaluations, mock interview answer grading, live GitHub code quality audits, and LinkedIn SEO profile reviews.
+**CareerPulse AI** is an advanced, production-ready **Hybrid AI & Machine Learning Career Intelligence Platform**. It combines **8 Kaggle Datasets (~1.6 Million Training Rows)** with a **5-Tier OpenRouter AI Model Fallback Chain** (`Llama 3.3 70B` ➔ `DeepSeek V3` ➔ `GPT-4o Mini` ➔ `Qwen 2.5 Coder` ➔ `Llama 3.1 8B`) to provide personalized career recommendations, salary estimations, ATS resume evaluations, mock interview answer grading, live GitHub code quality audits, and LinkedIn SEO profile reviews.
 
 ---
 
