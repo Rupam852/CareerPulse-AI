@@ -73,8 +73,8 @@ flowchart TD
 ## 🛠️ Tech Stack & Requirements
 
 - **Backend**: Python 3.11+, FastAPI 0.100+, Uvicorn, Pandas, Scikit-Learn, Joblib, BeautifulSoup4, PyPDF, Python-Docx
-- **Frontend**: Vanilla HTML5, Custom Glassmorphism CSS3, JavaScript ES6+, FontAwesome 6, Chart.js
-- **ML Datasets**: 8 Kaggle Datasets (`Dataset/` folder, ~1.6 Million Rows)
+- **Frontend**: React 19, Vite 6, Tailwind CSS v4, Lucide Icons, Chart.js (`react-chartjs-2`)
+- **ML Datasets**: 8 Kaggle Datasets (`backend/Dataset/` folder, ~1.6 Million Rows)
 - **AI Models**: OpenRouter API (`llama-3.3-70b`, `deepseek-chat`, `gpt-4o-mini`, `qwen-2.5-coder`)
 
 ---
@@ -82,7 +82,7 @@ flowchart TD
 ## 💻 Local Setup & Installation
 
 ### 1. Prerequisites
-Make sure you have **Python 3.11+** and **Git** installed on your system.
+Make sure you have **Python 3.11+**, **Node.js 18+**, and **Git** installed on your system.
 
 ### 2. Clone Repository
 ```bash
@@ -90,22 +90,19 @@ git clone https://github.com/Rupam852/AI-Career-Mentor.git
 cd AI-Career-Mentor
 ```
 
-### 3. Create Virtual Environment & Install Dependencies
+### 3. Backend Setup (`backend/`)
 ```bash
-# Windows
+# Create and activate virtual environment
 python -m venv .venv
-.venv\Scripts\activate
+# Windows: .venv\Scripts\activate
+# Linux / MacOS: source .venv/bin/activate
 
-# Linux / MacOS
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Install required packages
+cd backend
 pip install -r requirements.txt
+python train_models.py
 ```
 
-### 4. Configure Environment Variables
-Create a `.env` file in the root directory (or set environment variables on your server):
+Create a `.env` file in `backend/` (or set environment variables on your server):
 
 ```env
 # OpenRouter API Key (Kept isolated in environment variables)
@@ -117,11 +114,20 @@ GEMINI_API_KEY=your_gemini_api_key_here
 
 > ⚠️ **Note**: Do NOT commit your actual API keys to GitHub! Use `.env` file or cloud environment variables.
 
-### 5. Run Backend Server Locally
+Run the FastAPI backend server:
 ```bash
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+python run.py
 ```
-Open your browser and navigate to `http://127.0.0.1:8000` to see the application running locally!
+Backend API runs at `http://127.0.0.1:8000` (Swagger Docs: `http://127.0.0.1:8000/docs`).
+
+### 4. Frontend Setup (`frontend/`)
+Open a new terminal in the `frontend/` directory:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open your browser and navigate to `http://127.0.0.1:5173` (or the Vite URL shown in your terminal).
 
 ---
 
@@ -129,20 +135,33 @@ Open your browser and navigate to `http://127.0.0.1:8000` to see the application
 
 ```
 AI-Career-Mentor/
-├── app/
-│   ├── static/
-│   │   ├── index.html        # Main Application SPA UI
-│   │   ├── styles.css        # Custom Glassmorphism & Responsive CSS
-│   │   ├── app.js            # Frontend Controllers & Loading States
-│   │   └── favicon.svg       # Glowing 3D AI Brain Favicon
-│   ├── ai_service.py         # OpenRouter 5-Model Fallback Chain
-│   ├── data_loader.py        # Dataset CSV Ingestion & Memory Management
-│   ├── main.py               # FastAPI Routes & REST API Endpoints
-│   ├── ml_engine.py          # Random Forest & TF-IDF Vectorizer Training
-│   └── parsers.py            # PDF/DOCX Resume & GitHub API Fetchers
-├── Dataset/                  # 8 Machine Learning Datasets (~1.6M Rows)
-├── render.yaml               # Render Cloud Blueprint Config
-├── requirements.txt          # Python Package Dependencies
+├── backend/
+│   ├── app/
+│   │   ├── ai_service.py     # OpenRouter 5-Model Fallback Chain
+│   │   ├── data_loader.py    # Dataset CSV Ingestion & Memory Management
+│   │   ├── main.py           # FastAPI Routes & REST API Endpoints
+│   │   ├── ml_engine.py      # Random Forest & TF-IDF Vectorizer Training
+│   │   └── parsers.py        # PDF/DOCX Resume & GitHub API Fetchers
+│   ├── Dataset/              # 8 Machine Learning Datasets (~1.6M Rows)
+│   ├── Procfile              # Process Entrypoint
+│   ├── render.yaml           # Render Cloud Blueprint Config
+│   ├── requirements.txt      # Python Package Dependencies
+│   ├── run.py                # Local Server Runner
+│   └── train_models.py       # ML Model Training Script
+├── frontend/
+│   ├── public/
+│   │   └── favicon.svg       # App Favicon
+│   ├── src/
+│   │   ├── components/       # Shared UI, Theme Toggle & Server Wakeup Dialog
+│   │   ├── lib/              # API Client (VITE_BACKEND_URL support)
+│   │   ├── pages/            # 9 Career Intelligence Pages
+│   │   ├── App.jsx           # Main Layout & Navigation
+│   │   ├── index.css         # Tailwind CSS v4 & Theme Styles
+│   │   └── main.jsx          # React Entrypoint
+│   ├── index.html            # Root HTML Template
+│   ├── package.json          # Frontend Dependencies
+│   ├── vercel.json           # Vercel SPA Rewrite Rules
+│   └── vite.config.js        # Vite + Tailwind Config
 └── README.md                 # Documentation
 ```
 
@@ -153,15 +172,19 @@ AI-Career-Mentor/
 ### Render (Backend Deployment)
 1. Connect your GitHub repository to [Render.com](https://render.com).
 2. Create a new **Web Service** using:
+   - **Root Directory**: `backend`
    - **Environment**: `Python 3`
-   - **Build Command**: `pip install -r requirements.txt`
+   - **Build Command**: `pip install -r requirements.txt && python train_models.py`
    - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 3. Add Environment Variable in Render Dashboard:
    - `OPENROUTER_API_KEY` = `sk-or-v1-your_openrouter_api_key_here`
 
 ### Vercel (Frontend Deployment)
 1. Import repository to [Vercel.com](https://vercel.com).
-2. Set Root Directory to `./` and deploy static assets.
+2. Set **Root Directory** to `frontend` and **Framework Preset** to `Vite`.
+3. Add Environment Variable in Vercel Dashboard:
+   - `VITE_BACKEND_URL` = `https://your-render-backend-url.onrender.com`
+4. Deploy!
 
 ---
 
