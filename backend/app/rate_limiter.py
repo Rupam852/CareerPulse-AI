@@ -12,6 +12,8 @@ AI_PATHS = {
     "/api/interview-evaluate",
     "/api/github-live-review",
     "/api/linkedin-review",
+    "/api/jd-match",
+    "/api/cover-letter",
 }
 
 EXEMPT_PATHS = {"/", "/api/health", "/docs", "/openapi.json", "/redoc"}

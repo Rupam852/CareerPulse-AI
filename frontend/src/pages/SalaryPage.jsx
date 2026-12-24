@@ -10,13 +10,16 @@ import {
 } from 'chart.js';
 import { BarChart3, Sliders, Sparkles } from 'lucide-react';
 import { apiPost } from '../lib/api';
+import { clearHistory, getHistory, saveHistory } from '../lib/history';
 import {
   Card,
   CardTitle,
   EmptyState,
   ErrorBanner,
+  ExportPdfButton,
   FormActions,
   FormField,
+  HistoryPanel,
   MetricTile,
   ResultSpinner,
   SelectBox,
@@ -33,6 +36,7 @@ export default function SalaryPage({ options }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [history, setHistory] = useState(() => getHistory('salary'));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,6 +50,7 @@ export default function SalaryPage({ options }) {
         education_level: education,
       });
       setResult(data);
+      setHistory(saveHistory('salary', `${jobTitle} (${yearsExp || 0}y)`, data));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -141,9 +146,15 @@ export default function SalaryPage({ options }) {
             }}
           />
         </form>
+
+        <HistoryPanel
+          items={history}
+          onSelect={(saved) => setResult(saved)}
+          onClear={() => setHistory(clearHistory('salary'))}
+        />
       </Card>
 
-      <Card>
+      <Card className="print-area">
         <CardTitle
           icon={BarChart3}
           iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
@@ -162,6 +173,9 @@ export default function SalaryPage({ options }) {
         )}
         {!loading && result && (
           <div className="space-y-4">
+            <div className="flex justify-end">
+              <ExportPdfButton />
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <MetricTile
                 label="Estimated Annual (INR)"

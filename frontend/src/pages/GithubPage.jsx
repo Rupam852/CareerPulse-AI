@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Flame, GitFork, Github, Medal, Star, Users } from 'lucide-react';
 import { apiPost, getApiKey } from '../lib/api';
+import { clearHistory, getHistory, saveHistory } from '../lib/history';
 import {
   Badge,
   Card,
@@ -8,8 +9,10 @@ import {
   CopyButton,
   EmptyState,
   ErrorBanner,
+  ExportPdfButton,
   FormActions,
   FormField,
+  HistoryPanel,
   InsightSection,
   MetricTile,
   ResultSpinner,
@@ -22,6 +25,7 @@ export default function GithubPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [history, setHistory] = useState(() => getHistory('github'));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,6 +38,7 @@ export default function GithubPage() {
         api_key: getApiKey(),
       });
       setResult(data);
+      setHistory(saveHistory('github', `@${data.raw_metrics?.github_username || username.trim()}`, data));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -80,9 +85,15 @@ export default function GithubPage() {
             onSample={() => setUsername('torvalds')}
           />
         </form>
+
+        <HistoryPanel
+          items={history}
+          onSelect={(saved) => setResult(saved)}
+          onClear={() => setHistory(clearHistory('github'))}
+        />
       </Card>
 
-      <Card>
+      <Card className="print-area">
         <CardTitle
           icon={Medal}
           iconBg="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
@@ -101,11 +112,12 @@ export default function GithubPage() {
         )}
         {!loading && result && (
           <div className="space-y-4">
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
               <CopyButton
                 label="Copy Audit"
                 text={`Developer Score: ${devScore}/100 (Grade ${codeGrade} • ${devTier})\nStrengths: ${result.strengths}\nGaps: ${result.weaknesses}\nRoadmap: ${result.improvement_suggestions}`}
               />
+              <ExportPdfButton />
             </div>
 
             <div className="flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50">

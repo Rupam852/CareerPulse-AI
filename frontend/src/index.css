@@ -116,3 +116,29 @@ dialog::backdrop {
 .auto-scrollbar.is-scrolling::-webkit-scrollbar-thumb:hover {
   background-color: rgba(99, 102, 241, 0.7);
 }
+
+/* Clean PDF / Print Export */
+@media print {
+  aside,
+  header,
+  form,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print-area {
+    border: none !important;
+    box-shadow: none !important;
+    width: 100% !important;
+  }
+}

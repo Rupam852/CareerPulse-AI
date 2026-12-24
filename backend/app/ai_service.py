@@ -132,4 +132,38 @@ class AIService:
         """
         return self._call_openrouter_chain(prompt, api_key)
 
+    def evaluate_jd_match(self, resume_text: str, job_description: str, api_key: str = None):
+        prompt = f"""
+        You are an Enterprise ATS & Talent Matching Specialist. Compare the candidate's resume against the target Job Description.
+
+        Job Description:
+        {job_description[:3000]}
+
+        Candidate Resume:
+        {resume_text[:3000]}
+
+        Provide a JSON response with exact keys:
+        - "match_percentage": Integer (0 to 100)
+        - "matched_keywords": List of 5 to 10 matched technical/domain keywords found in both
+        - "missing_keywords": List of 4 to 8 important keywords from the JD missing in the resume
+        - "strengths": String (2-3 clear strengths of this resume for the JD)
+        - "weaknesses": String (2-3 specific gaps compared to the JD)
+        - "improvement_suggestions": String (3 actionable edits to tailor the resume for this JD)
+        """
+        return self._call_openrouter_chain(prompt, api_key)
+
+    def generate_outreach(self, target_role: str, company_name: str, resume_summary: str, tone: str, api_key: str = None):
+        prompt = f"""
+        You are an Executive Career Coach & Copywriter. Write a high-converting, concise {tone} for a candidate applying for "{target_role}" at "{company_name or 'a leading tech company'}".
+
+        Candidate Background:
+        {resume_summary[:2500]}
+
+        Provide a JSON response with exact keys:
+        - "subject_line": String (Compelling email subject or LinkedIn headline hook)
+        - "content": String (Well-structured, ready-to-send {tone} with clear paragraphs; keep Recruiter LinkedIn DM under 120 words and Cover Letter around 220-280 words)
+        - "key_highlights": List of 3 concise bullet strings summarizing the strongest selling points used
+        """
+        return self._call_openrouter_chain(prompt, api_key)
+
 ai_service = AIService()

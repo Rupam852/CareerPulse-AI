@@ -626,3 +626,92 @@ def review_linkedin(req: LinkedInRequest):
         "weaknesses": weaknesses,
         "improvement_suggestions": tips
     }
+
+
+# --- 9. JD vs Resume Keyword Matcher ---
+class JDMatchRequest(BaseModel):
+    resume_text: str
+    job_description: str
+    api_key: Optional[str] = None
+
+
+@app.post("/api/jd-match")
+def jd_match(req: JDMatchRequest):
+    if req.api_key or os.environ.get("OPENROUTER_API_KEY"):
+        ai_res = ai_service.evaluate_jd_match(req.resume_text, req.job_description, req.api_key)
+        if ai_res:
+            return ai_res
+
+    import re
+    stop_words = {
+        "with", "that", "this", "from", "have", "will", "your", "their", "about", "using",
+        "experience", "work", "team", "skills", "role", "years", "strong", "knowledge",
+        "ability", "preferred", "required", "must", "good", "excellent", "including"
+    }
+    jd_tokens = [
+        w for w in re.findall(r"[a-zA-Z0-9+#.]{3,}", req.job_description.lower())
+        if w not in stop_words
+    ]
+    unique_jd = list(dict.fromkeys(jd_tokens))[:24]
+    resume_lower = req.resume_text.lower()
+
+    matched = [kw for kw in unique_jd if kw in resume_lower][:10]
+    missing = [kw for kw in unique_jd if kw not in resume_lower][:8]
+    pct = int(round((len(matched) / max(1, len(unique_jd))) * 100))
+    pct = max(25, min(96, pct))
+
+    return {
+        "match_percentage": pct,
+        "matched_keywords": matched,
+        "missing_keywords": missing,
+        "strengths": f"Matched {len(matched)} key terms from the job description including {', '.join(matched[:4]) or 'core skills'}.",
+        "weaknesses": f"Missing {len(missing)} target keywords that ATS filters often look for.",
+        "improvement_suggestions": f"Incorporate missing terms naturally into your experience bullets: {', '.join(missing[:5]) or 'quantified impact metrics'}.",
+    }
+
+
+# --- 10. Cover Letter & Outreach Generator ---
+class OutreachRequest(BaseModel):
+    target_role: str
+    company_name: Optional[str] = ""
+    resume_summary: str
+    tone: Optional[str] = "Formal Cover Letter"
+    api_key: Optional[str] = None
+
+
+@app.post("/api/cover-letter")
+def generate_cover_letter(req: OutreachRequest):
+    tone = req.tone or "Formal Cover Letter"
+    company = (req.company_name or "").strip() or "your team"
+
+    if req.api_key or os.environ.get("OPENROUTER_API_KEY"):
+        ai_res = ai_service.generate_outreach(req.target_role, company, req.resume_summary, tone, req.api_key)
+        if ai_res:
+            return ai_res
+
+    summary_snippet = req.resume_summary.strip()[:220] or "hands-on engineering and problem-solving experience"
+    if "DM" in tone:
+        content = (
+            f"Hi Hiring Team,\n\n"
+            f"I noticed the {req.target_role} opportunity at {company} and wanted to reach out directly. "
+            f"With my background in {summary_snippet}, I've built and shipped production projects aligned with your stack.\n\n"
+            f"Would love to connect briefly or share my resume if the role is still open!"
+        )
+    else:
+        content = (
+            f"Dear Hiring Manager,\n\n"
+            f"I am excited to apply for the {req.target_role} position at {company}. "
+            f"Bringing {summary_snippet}, I focus on delivering reliable, measurable outcomes and collaborating closely across product and engineering teams.\n\n"
+            f"I would welcome the opportunity to discuss how my skills and project experience can contribute to {company}'s goals.\n\n"
+            f"Best regards,\n[Your Name]"
+        )
+
+    return {
+        "subject_line": f"Application for {req.target_role} — {company}",
+        "content": content,
+        "key_highlights": [
+            f"Targeted directly for {req.target_role} at {company}",
+            "Concise, impact-oriented structure tailored to your background",
+            f"Formatted cleanly as a {tone}",
+        ],
+    }

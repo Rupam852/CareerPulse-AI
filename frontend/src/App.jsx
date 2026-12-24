@@ -8,6 +8,7 @@ import {
   Gauge,
   Github,
   Linkedin,
+  Mail,
   Menu,
   MessageSquare,
   Route,
@@ -26,6 +27,7 @@ import ResumePage from './pages/ResumePage';
 import InterviewPage from './pages/InterviewPage';
 import LinkedinPage from './pages/LinkedinPage';
 import GithubPage from './pages/GithubPage';
+import OutreachPage from './pages/OutreachPage';
 
 const NAV_GROUPS = [
   {
@@ -48,6 +50,7 @@ const NAV_GROUPS = [
       { id: 'interview', label: 'AI Interview Simulator', icon: MessageSquare },
       { id: 'linkedin', label: 'LinkedIn Audit', icon: Linkedin },
       { id: 'github', label: 'Live GitHub Review', icon: Github },
+      { id: 'outreach', label: 'Cover Letter & Outreach', icon: Mail },
     ],
   },
 ];
@@ -267,6 +270,7 @@ export default function App() {
           {activeTab === 'interview' && <InterviewPage options={options} />}
           {activeTab === 'linkedin' && <LinkedinPage />}
           {activeTab === 'github' && <GithubPage />}
+          {activeTab === 'outreach' && <OutreachPage />}
         </main>
       </div>
 
