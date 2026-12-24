@@ -66,6 +66,7 @@ export default function GithubPage() {
           <FormField label="GitHub Username or URL">
             <input
               type="text"
+              required
               className={inputClass}
               value={username}
               onChange={(e) => setUsername(e.target.value)}

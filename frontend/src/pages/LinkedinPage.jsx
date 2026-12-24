@@ -69,6 +69,7 @@ export default function LinkedinPage() {
           <FormField label="LinkedIn Profile URL or Handle">
             <input
               type="text"
+              required
               className={inputClass}
               value={url}
               onChange={(e) => setUrl(e.target.value)}

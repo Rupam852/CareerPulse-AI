@@ -25,13 +25,22 @@ export function setApiKey(key) {
   }
 }
 
+async function parseJsonSafe(res) {
+  const text = await res.text();
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    return { error: text || `Server returned HTTP ${res.status}` };
+  }
+}
+
 export async function apiPost(path, payload) {
   const res = await fetch(`${getApiBaseUrl()}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
+  const data = await parseJsonSafe(res);
   if (!res.ok) {
     throw new Error(data.error || data.detail || `Request failed (${res.status})`);
   }
@@ -43,7 +52,7 @@ export async function apiUpload(path, formData) {
     method: 'POST',
     body: formData,
   });
-  const data = await res.json();
+  const data = await parseJsonSafe(res);
   if (!res.ok) {
     throw new Error(data.error || data.detail || `Upload failed (${res.status})`);
   }
