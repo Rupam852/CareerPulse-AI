@@ -1,29 +1,163 @@
-import { AlertTriangle, ChevronDown, Loader2, Sparkles } from 'lucide-react';
+import { Children, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Check, ChevronDown, Loader2, Search, Sparkles } from 'lucide-react';
 
 export const inputClass =
   'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 dark:border-slate-800 dark:bg-slate-950/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400';
 
 export function SelectBox({ value, onChange, placeholder = 'Choose an option...', required = true, children }) {
-  const isEmpty = !value;
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const containerRef = useRef(null);
+  const searchRef = useRef(null);
+  const listboxId = useId();
+
+  const items = useMemo(() => {
+    const list = [];
+    Children.forEach(children, (child) => {
+      if (isValidElement(child) && child.type === 'option') {
+        const optValue = child.props.value ?? '';
+        const optLabel =
+          typeof child.props.children === 'string'
+            ? child.props.children
+            : Array.isArray(child.props.children)
+              ? child.props.children.join('')
+              : String(child.props.children ?? optValue);
+        list.push({ value: String(optValue), label: optLabel, disabled: Boolean(child.props.disabled) });
+      }
+    });
+    return list;
+  }, [children]);
+
+  const selectedItem = items.find((i) => i.value === String(value ?? ''));
+  const showSearch = items.length > 6;
+
+  const filteredItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((i) => i.label.toLowerCase().includes(q));
+  }, [items, query]);
+
+  useEffect(() => {
+    if (!open) {
+      setQuery('');
+      return;
+    }
+    if (showSearch) {
+      requestAnimationFrame(() => searchRef.current?.focus());
+    }
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [open, showSearch]);
+
+  const handleSelect = (optValue) => {
+    onChange({ target: { value: optValue } });
+    setOpen(false);
+  };
+
   return (
-    <div className="relative">
-      <select
-        value={value}
-        onChange={onChange}
-        required={required}
-        className={`${inputClass} appearance-none pr-10 ${
-          isEmpty ? 'text-slate-400 dark:text-slate-500' : ''
+    <div ref={containerRef} className="relative">
+      {required && (
+        <input
+          tabIndex={-1}
+          aria-hidden="true"
+          required
+          value={value || ''}
+          onChange={() => {}}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-0 opacity-0"
+        />
+      )}
+
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm shadow-2xs outline-none transition ${
+          open
+            ? 'border-indigo-500 bg-white ring-3 ring-indigo-500/15 dark:border-indigo-400 dark:bg-slate-950'
+            : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/80 dark:hover:border-slate-700'
         }`}
       >
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {children}
-      </select>
-      <ChevronDown
-        aria-hidden="true"
-        className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
-      />
+        <span
+          className={`truncate ${
+            selectedItem ? 'font-medium text-slate-900 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500'
+          }`}
+        >
+          {selectedItem ? selectedItem.label : placeholder}
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 dark:text-slate-500 ${
+            open ? 'rotate-180 text-indigo-500 dark:text-indigo-400' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95 dark:shadow-black/40">
+          {showSearch && (
+            <div className="border-b border-slate-200/80 p-2 dark:border-slate-800">
+              <div className="relative flex items-center">
+                <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search options..."
+                  className="w-full rounded-lg bg-slate-100/80 py-1.5 pl-8 pr-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:bg-slate-950"
+                />
+              </div>
+            </div>
+          )}
+
+          <ul
+            id={listboxId}
+            role="listbox"
+            className="auto-scrollbar max-h-60 overflow-y-auto p-1.5"
+          >
+            {filteredItems.length === 0 ? (
+              <li className="px-3 py-4 text-center text-xs text-slate-400 dark:text-slate-500">
+                No matching options
+              </li>
+            ) : (
+              filteredItems.map((item) => {
+                const isSelected = item.value === String(value ?? '');
+                return (
+                  <li key={item.value} role="option" aria-selected={isSelected}>
+                    <button
+                      type="button"
+                      disabled={item.disabled}
+                      onClick={() => handleSelect(item.value)}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition ${
+                        isSelected
+                          ? 'bg-indigo-600/10 font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
+                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80'
+                      }`}
+                    >
+                      <span className="truncate">{item.label}</span>
+                      {isSelected && <Check className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />}
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
