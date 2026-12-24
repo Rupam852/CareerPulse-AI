@@ -1,48 +1,44 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
-function getResolvedTheme() {
-  const stored = localStorage.getItem('color-scheme');
-  if (stored === 'dark' || stored === 'light') return stored;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem('theme');
+    return saved === 'dark' || saved === 'light' ? saved : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+function applyThemeToDocument(theme) {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.content = theme;
 }
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState(getResolvedTheme);
+  const [theme, setTheme] = useState(getSavedTheme);
 
   useEffect(() => {
-    const apply = (next) => {
-      document.documentElement.classList.toggle('dark', next === 'dark');
-      const meta = document.querySelector('meta[name="color-scheme"]');
-      if (meta) {
-        const stored = localStorage.getItem('color-scheme');
-        meta.content = stored || 'light dark';
-      }
-      setTheme(next);
-    };
+    applyThemeToDocument(theme);
 
     const onStorage = (e) => {
-      if (e.key === 'color-scheme') apply(getResolvedTheme());
+      if (e.key === 'theme') {
+        const next = getSavedTheme();
+        applyThemeToDocument(next);
+        setTheme(next);
+      }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  }, [theme]);
 
   const toggle = () => {
-    const current = getResolvedTheme();
-    const next = current === 'dark' ? 'light' : 'dark';
-    const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const sysTheme = sysDark ? 'dark' : 'light';
-
-    if (next === sysTheme) {
-      localStorage.removeItem('color-scheme');
-    } else {
-      localStorage.setItem('color-scheme', next);
-    }
-
-    document.documentElement.classList.toggle('dark', next === 'dark');
-    const meta = document.querySelector('meta[name="color-scheme"]');
-    if (meta) meta.content = next === sysTheme ? 'light dark' : next;
+    const next = theme === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    applyThemeToDocument(next);
     setTheme(next);
   };
 

@@ -33,11 +33,10 @@
     <script>
       (function () {
         try {
-          var pref = localStorage.getItem('color-scheme');
-          var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var resolved = pref === 'dark' || pref === 'light' ? pref : sysDark ? 'dark' : 'light';
-          document.querySelector('meta[name="color-scheme"]').content = pref || 'light dark';
-          if (resolved === 'dark') document.documentElement.classList.add('dark');
+          var saved = localStorage.getItem('theme');
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+          document.documentElement.classList.toggle('dark', theme === 'dark');
         } catch (e) {}
       })();
     </script>
