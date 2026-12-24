@@ -86,8 +86,8 @@ Make sure you have **Python 3.11+**, **Node.js 18+**, and **Git** installed on y
 
 ### 2. Clone Repository
 ```bash
-git clone https://github.com/Rupam852/AI-Career-Mentor.git
-cd AI-Career-Mentor
+git clone https://github.com/Rupam852/CareerPulse-AI.git
+cd CareerPulse-AI
 ```
 
 ### 3. Backend Setup (`backend/`)
@@ -134,7 +134,7 @@ Open your browser and navigate to `http://127.0.0.1:5173` (or the Vite URL shown
 ## 📂 Project Directory Structure
 
 ```
-AI-Career-Mentor/
+CareerPulse-AI/
 ├── backend/
 │   ├── app/
 │   │   ├── ai_service.py     # OpenRouter 5-Model Fallback Chain
