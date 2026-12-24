@@ -10,6 +10,7 @@ from app.data_loader import data_loader
 from app.ml_engine import ml_engine
 from app.ai_service import ai_service
 from app.parsers import extract_text_from_file, fetch_github_profile_data
+from app.rate_limiter import rate_limit_middleware
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -23,6 +24,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.middleware("http")(rate_limit_middleware)
 
 @app.on_event("startup")
 def startup_event():
