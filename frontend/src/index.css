@@ -21,6 +21,16 @@ h1, h2, h3, h4, .font-display {
   text-wrap: balance;
 }
 
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  a[href] {
+    cursor: pointer;
+  }
+}
+
 p {
   text-wrap: pretty;
 }
