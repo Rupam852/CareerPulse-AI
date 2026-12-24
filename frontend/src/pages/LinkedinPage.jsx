@@ -9,6 +9,7 @@ import {
   FormField,
   MetricTile,
   ResultSpinner,
+  SelectBox,
   SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
@@ -19,7 +20,7 @@ export default function LinkedinPage() {
   const [summaryText, setSummaryText] = useState('');
   const [certs, setCerts] = useState('');
   const [projects, setProjects] = useState('');
-  const [activity, setActivity] = useState('Active (Weekly Tech Posts)');
+  const [activity, setActivity] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
@@ -118,11 +119,16 @@ export default function LinkedinPage() {
               </FormField>
 
               <FormField label="Post Activity & Engagement">
-                <select className={inputClass} value={activity} onChange={(e) => setActivity(e.target.value)}>
+                <SelectBox
+                  value={activity}
+                  onChange={(e) => setActivity(e.target.value)}
+                  placeholder="Choose post activity..."
+                  required={false}
+                >
                   <option value="Active (Weekly Tech Posts)">Active Tech Poster (Weekly updates &amp; articles)</option>
                   <option value="Occasional (Monthly Shares)">Occasional Contributor (Monthly posts/shares)</option>
                   <option value="Passive (Profile Only)">Passive Member (Profile updates only)</option>
-                </select>
+                </SelectBox>
               </FormField>
             </div>
           </details>

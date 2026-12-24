@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { GitBranch, ListChecks, Search } from 'lucide-react';
 import { apiPost } from '../lib/api';
 import {
@@ -10,6 +10,7 @@ import {
   FormField,
   MetricTile,
   ResultSpinner,
+  SelectBox,
   SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
@@ -21,10 +22,6 @@ export default function SkillGapPage({ options }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
-
-  useEffect(() => {
-    if (options.target_roles?.length && !targetRole) setTargetRole(options.target_roles[0]);
-  }, [options, targetRole]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -62,13 +59,13 @@ export default function SkillGapPage({ options }) {
           </FormField>
 
           <FormField label="Target Goal Role">
-            <select className={inputClass} value={targetRole} onChange={(e) => setTargetRole(e.target.value)}>
+            <SelectBox value={targetRole} onChange={(e) => setTargetRole(e.target.value)} placeholder="Choose target role...">
               {(options.target_roles || []).map((role) => (
                 <option key={role} value={role}>
                   {role}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <FormField label="Your Existing Skills" hint="Comma separated">

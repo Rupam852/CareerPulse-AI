@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Award, ListChecks, Medal, MessageSquare, PlayCircle } from 'lucide-react';
 import { apiPost, getApiKey } from '../lib/api';
 import {
@@ -10,6 +10,7 @@ import {
   FormField,
   MetricTile,
   ResultSpinner,
+  SelectBox,
   SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
@@ -25,7 +26,7 @@ const CATEGORIES = [
 export default function InterviewPage({ options }) {
   const answerRef = useRef(null);
   const [role, setRole] = useState('');
-  const [category, setCategory] = useState('All Categories');
+  const [category, setCategory] = useState('');
   const [questionsData, setQuestionsData] = useState(null);
   const [qLoading, setQLoading] = useState(false);
   const [qError, setQError] = useState('');
@@ -35,10 +36,6 @@ export default function InterviewPage({ options }) {
   const [evalResult, setEvalResult] = useState(null);
   const [evalLoading, setEvalLoading] = useState(false);
   const [evalError, setEvalError] = useState('');
-
-  useEffect(() => {
-    if (options.job_titles?.length && !role) setRole(options.job_titles[0]);
-  }, [options, role]);
 
   const handleFetchQuestions = async (e) => {
     e.preventDefault();
@@ -92,23 +89,23 @@ export default function InterviewPage({ options }) {
         </CardTitle>
         <form onSubmit={handleFetchQuestions} className="mb-6">
           <FormField label="Target Job Title">
-            <select className={inputClass} value={role} onChange={(e) => setRole(e.target.value)}>
+            <SelectBox value={role} onChange={(e) => setRole(e.target.value)} placeholder="Choose job title...">
               {(options.job_titles || []).map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <FormField label="Question Category Filter">
-            <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
+            <SelectBox value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Choose question category...">
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <SubmitButton loading={qLoading} icon={PlayCircle}>

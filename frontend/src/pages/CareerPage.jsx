@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Brain, Compass, Target } from 'lucide-react';
 import { apiPost } from '../lib/api';
 import {
@@ -9,6 +9,7 @@ import {
   ErrorBanner,
   FormField,
   ResultSpinner,
+  SelectBox,
   SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
@@ -23,16 +24,12 @@ const WORK_STYLES = [
 export default function CareerPage({ options }) {
   const [education, setEducation] = useState('');
   const [yearsExp, setYearsExp] = useState('');
-  const [workStyle, setWorkStyle] = useState(WORK_STYLES[0]);
+  const [workStyle, setWorkStyle] = useState('');
   const [interests, setInterests] = useState('');
   const [skills, setSkills] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [matches, setMatches] = useState(null);
-
-  useEffect(() => {
-    if (options.education_levels?.length && !education) setEducation(options.education_levels[0]);
-  }, [options, education]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -62,13 +59,13 @@ export default function CareerPage({ options }) {
         </CardTitle>
         <form onSubmit={handleSubmit}>
           <FormField label="Education Level">
-            <select className={inputClass} value={education} onChange={(e) => setEducation(e.target.value)}>
+            <SelectBox value={education} onChange={(e) => setEducation(e.target.value)} placeholder="Choose education level...">
               {(options.education_levels || []).map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <FormField label="Years of Experience">
@@ -84,13 +81,13 @@ export default function CareerPage({ options }) {
           </FormField>
 
           <FormField label="Preferred Work Style">
-            <select className={inputClass} value={workStyle} onChange={(e) => setWorkStyle(e.target.value)}>
+            <SelectBox value={workStyle} onChange={(e) => setWorkStyle(e.target.value)} placeholder="Choose work style...">
               {WORK_STYLES.map((style) => (
                 <option key={style} value={style}>
                   {style}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <FormField label="Interests & Passions">

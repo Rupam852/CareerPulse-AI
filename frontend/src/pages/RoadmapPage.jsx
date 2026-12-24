@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Award, BookOpen, Clock, Flag, Laptop, Map, Route, Signal } from 'lucide-react';
 import { apiPost, getApiKey } from '../lib/api';
 import {
@@ -9,6 +9,7 @@ import {
   ErrorBanner,
   FormField,
   ResultSpinner,
+  SelectBox,
   SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
@@ -20,10 +21,6 @@ export default function RoadmapPage({ options }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
-
-  useEffect(() => {
-    if (options.target_roles?.length && !targetRole) setTargetRole(options.target_roles[0]);
-  }, [options, targetRole]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -62,13 +59,13 @@ export default function RoadmapPage({ options }) {
           </FormField>
 
           <FormField label="Target Role">
-            <select className={inputClass} value={targetRole} onChange={(e) => setTargetRole(e.target.value)}>
+            <SelectBox value={targetRole} onChange={(e) => setTargetRole(e.target.value)} placeholder="Choose target role...">
               {(options.target_roles || []).map((role) => (
                 <option key={role} value={role}>
                   {role}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <FormField label="Weekly Commitment" hint="Hours per week">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -18,6 +18,7 @@ import {
   FormField,
   MetricTile,
   ResultSpinner,
+  SelectBox,
   SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
@@ -32,12 +33,6 @@ export default function SalaryPage({ options }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
-
-  useEffect(() => {
-    if (options.industries?.length && !industry) setIndustry(options.industries[0]);
-    if (options.job_titles?.length && !jobTitle) setJobTitle(options.job_titles[0]);
-    if (options.education_levels?.length && !education) setEducation(options.education_levels[0]);
-  }, [options, industry, jobTitle, education]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -84,23 +79,23 @@ export default function SalaryPage({ options }) {
         </CardTitle>
         <form onSubmit={handleSubmit}>
           <FormField label="Industry">
-            <select className={inputClass} value={industry} onChange={(e) => setIndustry(e.target.value)}>
+            <SelectBox value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Choose industry...">
               {(options.industries || []).map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <FormField label="Job Title">
-            <select className={inputClass} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)}>
+            <SelectBox value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Choose job title...">
               {(options.job_titles || []).map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <FormField label="Years of Experience">
@@ -117,13 +112,13 @@ export default function SalaryPage({ options }) {
           </FormField>
 
           <FormField label="Education Level">
-            <select className={inputClass} value={education} onChange={(e) => setEducation(e.target.value)}>
+            <SelectBox value={education} onChange={(e) => setEducation(e.target.value)} placeholder="Choose education level...">
               {(options.education_levels || []).map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </FormField>
 
           <SubmitButton loading={loading} icon={Sparkles}>
