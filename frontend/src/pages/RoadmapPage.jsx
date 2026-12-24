@@ -105,9 +105,6 @@ export default function RoadmapPage({ options }) {
         )}
         {!loading && result && (
           <div className="space-y-4">
-            <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              Generated via: {result.source || 'AI Mentor'}
-            </div>
 
             <div className="flex flex-wrap gap-2">
               <Badge tone="primary" icon={Clock}>

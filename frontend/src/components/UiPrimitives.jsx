@@ -276,7 +276,7 @@ export function ResultSpinner({ message = 'Analyzing with Hybrid AI & ML Engine.
       <Loader2 className="mb-3 h-7 w-7 animate-spin text-indigo-600 dark:text-indigo-400" />
       <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">{message}</div>
       <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        Evaluating datasets &amp; OpenRouter AI fallback models...
+        Analyzing your career profile...
       </div>
     </div>
   );

@@ -68,7 +68,7 @@ const HIGHLIGHTS = [
   'AI Interview Answer Scoring',
   'INR Lakhs Salary Predictor',
   '1.6M ML Dataset Engine',
-  'OpenRouter AI Support',
+  'AI-Powered Career Insights',
 ];
 
 export default function OverviewPage({ onNavigate }) {
@@ -162,7 +162,7 @@ export default function OverviewPage({ onNavigate }) {
         <Card>
           <CardTitle
             icon={Layers}
-            subtitle="Scikit-Learn models paired with OpenRouter LLMs"
+            subtitle="1.6M+ career data points & intelligent insights"
           >
             Dataset &amp; AI Knowledge Hub
           </CardTitle>

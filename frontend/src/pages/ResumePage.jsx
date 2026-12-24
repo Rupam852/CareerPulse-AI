@@ -159,9 +159,6 @@ export default function ResumePage() {
         )}
         {!loading && result && (
           <div className="space-y-4">
-            <div className="text-xs font-medium text-cyan-600 dark:text-cyan-400">
-              Evaluated via: {result.source || 'AI Engine'}
-            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <MetricTile label="ATS Compatibility" value={`${result.ats_score}/100`} tone="primary" />
               <MetricTile label="Overall Rating" value={result.overall_rating} tone="success" />

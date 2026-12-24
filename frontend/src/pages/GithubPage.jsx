@@ -89,9 +89,6 @@ export default function GithubPage() {
         )}
         {!loading && result && (
           <div className="space-y-4">
-            <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              Evaluated via: {result.source || 'Live GitHub API'}
-            </div>
 
             <div className="flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50">
               {metrics.avatar_url && (

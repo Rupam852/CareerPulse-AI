@@ -163,9 +163,6 @@ export default function InterviewPage({ options }) {
         {evalLoading && <ResultSpinner message="Grading Answer with AI Models..." />}
         {!evalLoading && evalResult && (
           <div className="mb-5 space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
-            <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              Evaluated via: {evalResult.source || 'AI Engine'}
-            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <MetricTile label="Answer Score" value={`${evalResult.score_out_of_10} / 10`} tone="primary" />
               <MetricTile label="Performance Tier" value={evalResult.performance_tier} tone="success" />

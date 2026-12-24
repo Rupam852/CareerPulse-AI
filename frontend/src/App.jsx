@@ -211,7 +211,7 @@ export default function App() {
             <span>8 ML Modules Active</span>
           </div>
           <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Trained on 1.6M career rows with OpenRouter AI fallback.
+            Trained on 1.6M+ career intelligence rows.
           </p>
         </div>
       </aside>
