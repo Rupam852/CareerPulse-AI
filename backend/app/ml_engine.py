@@ -42,7 +42,11 @@ class MLEngine:
                 self.career_vectorizer = joblib.load(self.career_vectorizer_path)
                 self.career_matrix = joblib.load(self.career_matrix_path)
                 self.career_df = data_loader.datasets.get('career')
-                print("Loaded pre-trained Career Recommendation Engine.")
+                if self.career_df is None or self.career_matrix.shape[0] != len(self.career_df):
+                    print("Career matrix row count mismatch, retraining on loaded dataset...")
+                    self._train_career_engine()
+                else:
+                    print("Loaded pre-trained Career Recommendation Engine.")
             except Exception as e:
                 print("Failed to load career model, retraining...", e)
                 self._train_career_engine()
@@ -176,10 +180,15 @@ class MLEngine:
         user_vec = self.career_vectorizer.transform([user_text])
 
         sim_scores = cosine_similarity(user_vec, self.career_matrix).flatten()
+        max_rows = len(self.career_df)
+        if len(sim_scores) > max_rows:
+            sim_scores = sim_scores[:max_rows]
         top_indices = sim_scores.argsort()[::-1][:5]
 
         recommendations = []
         for idx in top_indices:
+            if idx < 0 or idx >= max_rows:
+                continue
             row = self.career_df.iloc[idx]
             match_pct = round(float(sim_scores[idx]) * 100, 1)
             # Boost score based on dataset match score if available
