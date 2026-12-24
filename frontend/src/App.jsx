@@ -54,8 +54,14 @@ const NAV_GROUPS = [
 
 const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
+function getTabFromPath() {
+  const slug = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!slug) return 'overview';
+  return ALL_NAV_ITEMS.some((item) => item.id === slug) ? slug : 'overview';
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(getTabFromPath);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [options, setOptions] = useState({});
   const [serverStatus, setServerStatus] = useState('checking');
@@ -128,9 +134,19 @@ export default function App() {
 
   const activeItem = ALL_NAV_ITEMS.find((n) => n.id === activeTab) || ALL_NAV_ITEMS[0];
 
+  useEffect(() => {
+    const onPopState = () => setActiveTab(getTabFromPath());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handleSelectTab = (id) => {
     setActiveTab(id);
     setMobileMenuOpen(false);
+    const nextPath = id === 'overview' ? '/' : `/${id}`;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
   };
 
   return (
