@@ -1,5 +1,5 @@
 import { Children, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, Loader2, Search, Sparkles } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, Copy, Loader2, RotateCcw, Search, Sparkles } from 'lucide-react';
 
 export const inputClass =
   'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 dark:border-slate-800 dark:bg-slate-950/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400';
@@ -291,6 +291,98 @@ export function ErrorBanner({ error }) {
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" aria-hidden="true" />
       <span>{error}</span>
+    </div>
+  );
+}
+
+export function ScoreProgress({ label, value, max = 100, tone = 'primary' }) {
+  const num = Number(value) || 0;
+  const pct = Math.max(0, Math.min(100, (num / max) * 100));
+  const barColors = {
+    primary: 'bg-indigo-600 dark:bg-indigo-500',
+    success: 'bg-emerald-600 dark:bg-emerald-500',
+    cyan: 'bg-cyan-600 dark:bg-cyan-500',
+    warning: 'bg-amber-500',
+  };
+  return (
+    <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50">
+      <div className="mb-2 flex items-center justify-between text-xs">
+        <span className="font-semibold text-slate-600 dark:text-slate-400">{label}</span>
+        <span className="font-mono-num font-bold text-slate-900 dark:text-slate-100">
+          {num} / {max}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={num}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+      >
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${barColors[tone] || barColors.primary}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function CopyButton({ text, label = 'Copy' }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {}
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+    >
+      {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+      <span>{copied ? 'Copied' : label}</span>
+    </button>
+  );
+}
+
+export function FormActions({ loading, icon, submitLabel, onReset, onSample, variant = 'primary' }) {
+  return (
+    <div className="space-y-2.5 pt-1">
+      <SubmitButton loading={loading} icon={icon} variant={variant}>
+        {submitLabel}
+      </SubmitButton>
+      {(onReset || onSample) && (
+        <div className="flex items-center justify-end gap-2">
+          {onSample && (
+            <button
+              type="button"
+              onClick={onSample}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+              <span>Try Sample</span>
+            </button>
+          )}
+          {onReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

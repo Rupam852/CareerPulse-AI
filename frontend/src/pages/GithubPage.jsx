@@ -5,12 +5,14 @@ import {
   Badge,
   Card,
   CardTitle,
+  CopyButton,
   EmptyState,
   ErrorBanner,
+  FormActions,
   FormField,
   MetricTile,
   ResultSpinner,
-  SubmitButton,
+  ScoreProgress,
   inputClass,
 } from '../components/UiPrimitives';
 
@@ -64,9 +66,18 @@ export default function GithubPage() {
               placeholder="Enter GitHub username or profile URL"
             />
           </FormField>
-          <SubmitButton loading={loading} icon={Github} variant="emerald">
-            Fetch Live GitHub Stats &amp; Audit
-          </SubmitButton>
+          <FormActions
+            loading={loading}
+            icon={Github}
+            submitLabel="Fetch Live GitHub Stats & Audit"
+            variant="emerald"
+            onReset={() => {
+              setUsername('');
+              setResult(null);
+              setError('');
+            }}
+            onSample={() => setUsername('torvalds')}
+          />
         </form>
       </Card>
 
@@ -89,6 +100,12 @@ export default function GithubPage() {
         )}
         {!loading && result && (
           <div className="space-y-4">
+            <div className="flex justify-end">
+              <CopyButton
+                label="Copy Audit"
+                text={`Developer Score: ${devScore}/100 (Grade ${codeGrade} • ${devTier})\nStrengths: ${result.strengths}\nGaps: ${result.weaknesses}\nRoadmap: ${result.improvement_suggestions}`}
+              />
+            </div>
 
             <div className="flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50">
               {metrics.avatar_url && (
@@ -107,6 +124,7 @@ export default function GithubPage() {
               </div>
             </div>
 
+            <ScoreProgress label="Developer Score" value={devScore} max={100} tone="success" />
             <div className="grid gap-3 sm:grid-cols-3">
               <MetricTile label="Developer Score" value={`${devScore}/100`} tone="primary" />
               <MetricTile label="Code Grade" value={codeGrade} tone="success" />

@@ -5,12 +5,13 @@ import {
   Badge,
   Card,
   CardTitle,
+  CopyButton,
   EmptyState,
   ErrorBanner,
+  FormActions,
   FormField,
   ResultSpinner,
   SelectBox,
-  SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
 
@@ -110,9 +111,27 @@ export default function CareerPage({ options }) {
             />
           </FormField>
 
-          <SubmitButton loading={loading} icon={Brain}>
-            Find Ideal Career Paths
-          </SubmitButton>
+          <FormActions
+            loading={loading}
+            icon={Brain}
+            submitLabel="Find Ideal Career Paths"
+            onReset={() => {
+              setEducation('');
+              setYearsExp('');
+              setWorkStyle('');
+              setInterests('');
+              setSkills('');
+              setMatches(null);
+              setError('');
+            }}
+            onSample={() => {
+              if (options.education_levels?.length) setEducation(options.education_levels[0]);
+              setYearsExp('2');
+              setWorkStyle(WORK_STYLES[0]);
+              setInterests('Technology, Data Analysis, Problem Solving');
+              setSkills('Python, SQL, Statistics, Excel');
+            }}
+          />
         </form>
       </Card>
 
@@ -135,6 +154,12 @@ export default function CareerPage({ options }) {
         )}
         {!loading && matches && (
           <div className="space-y-3">
+            <div className="flex justify-end">
+              <CopyButton
+                label="Copy Matches"
+                text={matches.map((m, i) => `#${i + 1} ${m.career_title} (${m.match_score}%): ${m.reasoning}`).join('\n')}
+              />
+            </div>
             {matches.map((item, idx) => (
               <div
                 key={`${item.career_title}-${idx}`}

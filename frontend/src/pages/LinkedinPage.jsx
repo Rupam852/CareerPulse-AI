@@ -4,13 +4,15 @@ import { apiPost, getApiKey } from '../lib/api';
 import {
   Card,
   CardTitle,
+  CopyButton,
   EmptyState,
   ErrorBanner,
+  FormActions,
   FormField,
   MetricTile,
   ResultSpinner,
+  ScoreProgress,
   SelectBox,
-  SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
 
@@ -133,9 +135,22 @@ export default function LinkedinPage() {
             </div>
           </details>
 
-          <SubmitButton loading={loading} icon={Linkedin} variant="sky">
-            Audit LinkedIn Profile with AI
-          </SubmitButton>
+          <FormActions
+            loading={loading}
+            icon={Linkedin}
+            submitLabel="Audit LinkedIn Profile"
+            variant="sky"
+            onReset={() => {
+              setUrl('');
+              setHeadline('');
+              setSummaryText('');
+              setCerts('');
+              setProjects('');
+              setActivity('');
+              setResult(null);
+              setError('');
+            }}
+          />
         </form>
       </Card>
 
@@ -158,6 +173,12 @@ export default function LinkedinPage() {
         )}
         {!loading && result && (
           <div className="space-y-4">
+            <div className="flex justify-end">
+              <CopyButton
+                label="Copy Audit"
+                text={`Completeness: ${score}% (${rating})\nStrengths: ${result.strengths}\nWeaknesses: ${result.weaknesses}\nAction Plan: ${result.improvement_suggestions}`}
+              />
+            </div>
 
             {isAuthProtected && (
               <div className="flex items-start gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs text-indigo-700 dark:text-indigo-300">
@@ -204,6 +225,7 @@ export default function LinkedinPage() {
               </div>
             </div>
 
+            <ScoreProgress label="Profile Completeness" value={score} max={100} tone="cyan" />
             <div className="grid gap-3 sm:grid-cols-2">
               <MetricTile label="Completeness Score" value={`${score}%`} tone="primary" />
               <MetricTile label="Rating" value={rating} tone="cyan" />

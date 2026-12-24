@@ -15,11 +15,11 @@ import {
   CardTitle,
   EmptyState,
   ErrorBanner,
+  FormActions,
   FormField,
   MetricTile,
   ResultSpinner,
   SelectBox,
-  SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
 
@@ -121,9 +121,25 @@ export default function SalaryPage({ options }) {
             </SelectBox>
           </FormField>
 
-          <SubmitButton loading={loading} icon={Sparkles}>
-            Predict Salary Range
-          </SubmitButton>
+          <FormActions
+            loading={loading}
+            icon={Sparkles}
+            submitLabel="Predict Salary Range"
+            onReset={() => {
+              setIndustry('');
+              setJobTitle('');
+              setYearsExp('');
+              setEducation('');
+              setResult(null);
+              setError('');
+            }}
+            onSample={() => {
+              if (options.industries?.length) setIndustry(options.industries[0]);
+              if (options.job_titles?.length) setJobTitle(options.job_titles[0]);
+              if (options.education_levels?.length) setEducation(options.education_levels[0]);
+              setYearsExp('3');
+            }}
+          />
         </form>
       </Card>
 

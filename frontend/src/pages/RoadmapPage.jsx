@@ -5,12 +5,13 @@ import {
   Badge,
   Card,
   CardTitle,
+  CopyButton,
   EmptyState,
   ErrorBanner,
+  FormActions,
   FormField,
   ResultSpinner,
   SelectBox,
-  SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
 
@@ -80,9 +81,23 @@ export default function RoadmapPage({ options }) {
             />
           </FormField>
 
-          <SubmitButton loading={loading} icon={Map}>
-            Generate Personal Roadmap
-          </SubmitButton>
+          <FormActions
+            loading={loading}
+            icon={Map}
+            submitLabel="Generate Personal Roadmap"
+            onReset={() => {
+              setCurrentRole('');
+              setTargetRole('');
+              setWeeklyHours('');
+              setResult(null);
+              setError('');
+            }}
+            onSample={() => {
+              setCurrentRole('Data Analyst');
+              if (options.target_roles?.length) setTargetRole(options.target_roles[0]);
+              setWeeklyHours('12');
+            }}
+          />
         </form>
       </Card>
 
@@ -105,25 +120,35 @@ export default function RoadmapPage({ options }) {
         )}
         {!loading && result && (
           <div className="space-y-4">
-
-            <div className="flex flex-wrap gap-2">
-              <Badge tone="primary" icon={Clock}>
-                {result.total_duration_months} Months
-              </Badge>
-              <Badge tone="cyan" icon={Award}>
-                {result.target_certification}
-              </Badge>
-              <Badge tone="success" icon={Signal}>
-                {result.difficulty_level}
-              </Badge>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                <Badge tone="primary" icon={Clock}>
+                  {result.total_duration_months} Months
+                </Badge>
+                <Badge tone="cyan" icon={Award}>
+                  {result.target_certification}
+                </Badge>
+                <Badge tone="success" icon={Signal}>
+                  {result.difficulty_level}
+                </Badge>
+              </div>
+              <CopyButton
+                label="Copy Roadmap"
+                text={(result.phases || [])
+                  .map((p, i) => `${p.phase_name || `Phase ${i + 1}`}: ${p.description || ''}\nSkills: ${(p.key_skills || []).join(', ')}`)
+                  .join('\n\n')}
+              />
             </div>
 
-            <div className="space-y-3">
+            <div className="relative space-y-4 pl-6 before:absolute before:bottom-3 before:left-[11px] before:top-3 before:w-px before:bg-slate-200 dark:before:bg-slate-800">
               {(result.phases || []).map((p, idx) => (
                 <div
                   key={`${p.phase_name}-${idx}`}
-                  className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
+                  className="relative rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
                 >
+                  <span className="font-mono-num absolute -left-6 top-4 flex h-6 w-6 items-center justify-center rounded-full border border-indigo-500/30 bg-indigo-600 text-[11px] font-bold text-white shadow-xs">
+                    {idx + 1}
+                  </span>
                   <div className="font-display text-sm font-bold text-indigo-600 dark:text-indigo-400">
                     {p.phase_name || `Phase ${idx + 1}`}
                   </div>

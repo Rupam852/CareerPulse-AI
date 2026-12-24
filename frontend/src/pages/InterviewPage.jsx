@@ -5,13 +5,15 @@ import {
   Badge,
   Card,
   CardTitle,
+  CopyButton,
   EmptyState,
   ErrorBanner,
+  FormActions,
   FormField,
   MetricTile,
   ResultSpinner,
+  ScoreProgress,
   SelectBox,
-  SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
 
@@ -33,6 +35,7 @@ export default function InterviewPage({ options }) {
 
   const [activeQuestion, setActiveQuestion] = useState('');
   const [candidateAnswer, setCandidateAnswer] = useState('');
+  const [difficultyFilter, setDifficultyFilter] = useState('All');
   const [evalResult, setEvalResult] = useState(null);
   const [evalLoading, setEvalLoading] = useState(false);
   const [evalError, setEvalError] = useState('');
@@ -108,9 +111,19 @@ export default function InterviewPage({ options }) {
             </SelectBox>
           </FormField>
 
-          <SubmitButton loading={qLoading} icon={PlayCircle}>
-            Fetch 10+ AI Question Bank
-          </SubmitButton>
+          <FormActions
+            loading={qLoading}
+            icon={PlayCircle}
+            submitLabel="Fetch 10+ Question Bank"
+            onReset={() => {
+              setRole('');
+              setCategory('');
+              setQuestionsData(null);
+              setActiveQuestion('');
+              setDifficultyFilter('All');
+              setQError('');
+            }}
+          />
         </form>
 
         <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
@@ -143,9 +156,17 @@ export default function InterviewPage({ options }) {
               />
             </FormField>
 
-            <SubmitButton loading={evalLoading} icon={Medal} variant="emerald">
-              Grade Answer with AI
-            </SubmitButton>
+            <FormActions
+              loading={evalLoading}
+              icon={Medal}
+              submitLabel="Grade Answer"
+              variant="emerald"
+              onReset={() => {
+                setCandidateAnswer('');
+                setEvalResult(null);
+                setEvalError('');
+              }}
+            />
           </form>
         </div>
       </Card>
@@ -163,6 +184,7 @@ export default function InterviewPage({ options }) {
         {evalLoading && <ResultSpinner message="Grading Answer with AI Models..." />}
         {!evalLoading && evalResult && (
           <div className="mb-5 space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+            <ScoreProgress label="Answer Score" value={evalResult.score_out_of_10} max={10} tone="success" />
             <div className="grid gap-3 sm:grid-cols-2">
               <MetricTile label="Answer Score" value={`${evalResult.score_out_of_10} / 10`} tone="primary" />
               <MetricTile label="Performance Tier" value={evalResult.performance_tier} tone="success" />
@@ -177,8 +199,11 @@ export default function InterviewPage({ options }) {
               <strong>Feedback:</strong> {evalResult.constructive_feedback}
             </p>
             <div className="rounded-lg border-l-4 border-cyan-500 bg-slate-900/5 p-3 text-xs leading-relaxed dark:bg-slate-950/70">
-              <strong className="text-cyan-600 dark:text-cyan-400">Model Answer:</strong>
-              <div className="mt-1 text-slate-700 dark:text-slate-300">{evalResult.ideal_model_answer}</div>
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-cyan-600 dark:text-cyan-400">Model Answer:</strong>
+                <CopyButton text={evalResult.ideal_model_answer} label="Copy" />
+              </div>
+              <div className="mt-1.5 text-slate-700 dark:text-slate-300">{evalResult.ideal_model_answer}</div>
             </div>
           </div>
         )}
@@ -192,32 +217,61 @@ export default function InterviewPage({ options }) {
           />
         )}
         {!qLoading && questionsData && (
-          <div className="space-y-2.5">
-            <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              Showing {questionsData.questions?.length || 0} Questions for &quot;{questionsData.job_title}&quot;
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                Showing {questionsData.questions?.length || 0} Questions for &quot;{questionsData.job_title}&quot;
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {['All', 'Easy', 'Medium', 'Hard'].map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setDifficultyFilter(lvl)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                      difficultyFilter === lvl
+                        ? 'bg-indigo-600 text-white'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {lvl}
+                  </button>
+                ))}
+              </div>
             </div>
-            {(questionsData.questions || []).map((q, idx) => (
-              <button
-                key={`${q.question_text}-${idx}`}
-                type="button"
-                onClick={() => {
-                  setActiveQuestion(q.question_text);
-                  answerRef.current?.focus();
-                }}
-                className="w-full rounded-xl border border-slate-200/90 border-l-4 border-l-indigo-600 bg-slate-50/70 p-3.5 text-left transition hover:border-indigo-500/50 dark:border-slate-800 dark:bg-slate-950/50"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <Badge tone={q.difficulty_level === 'Hard' ? 'danger' : 'success'}>
-                    Q{idx + 1}: {q.question_type} • {q.difficulty_level}
-                  </Badge>
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">Practice</span>
-                </div>
-                <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">{q.question_text}</div>
-                <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  <strong>Key Concepts:</strong> {q.key_evaluation_points}
-                </div>
-              </button>
-            ))}
+            {(questionsData.questions || [])
+              .filter((q) => difficultyFilter === 'All' || q.difficulty_level === difficultyFilter)
+              .map((q, idx) => {
+                const isActive = activeQuestion === q.question_text;
+                return (
+                  <button
+                    key={`${q.question_text}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveQuestion(q.question_text);
+                      answerRef.current?.focus();
+                    }}
+                    className={`w-full rounded-xl border border-l-4 border-l-indigo-600 p-3.5 text-left transition ${
+                      isActive
+                        ? 'border-indigo-500 bg-indigo-500/5 ring-2 ring-indigo-500/20 dark:bg-indigo-500/10'
+                        : 'border-slate-200/90 bg-slate-50/70 hover:border-indigo-500/50 dark:border-slate-800 dark:bg-slate-950/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <Badge tone={q.difficulty_level === 'Hard' ? 'danger' : q.difficulty_level === 'Medium' ? 'warning' : 'success'}>
+                        Q{idx + 1}: {q.question_type} • {q.difficulty_level}
+                      </Badge>
+                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                        {isActive ? 'Selected' : 'Practice'}
+                      </span>
+                    </div>
+                    <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">{q.question_text}</div>
+                    <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      <strong>Key Concepts:</strong> {q.key_evaluation_points}
+                    </div>
+                  </button>
+                );
+              })}
           </div>
         )}
       </Card>

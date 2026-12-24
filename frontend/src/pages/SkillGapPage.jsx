@@ -5,13 +5,15 @@ import {
   Badge,
   Card,
   CardTitle,
+  CopyButton,
   EmptyState,
   ErrorBanner,
+  FormActions,
   FormField,
   MetricTile,
   ResultSpinner,
+  ScoreProgress,
   SelectBox,
-  SubmitButton,
   inputClass,
 } from '../components/UiPrimitives';
 
@@ -78,9 +80,23 @@ export default function SkillGapPage({ options }) {
             />
           </FormField>
 
-          <SubmitButton loading={loading} icon={Search}>
-            Analyze Skill Gaps
-          </SubmitButton>
+          <FormActions
+            loading={loading}
+            icon={Search}
+            submitLabel="Analyze Skill Gaps"
+            onReset={() => {
+              setCurrentRole('');
+              setTargetRole('');
+              setSkills('');
+              setResult(null);
+              setError('');
+            }}
+            onSample={() => {
+              setCurrentRole('Junior Developer');
+              if (options.target_roles?.length) setTargetRole(options.target_roles[0]);
+              setSkills('Python, Git, Basic SQL');
+            }}
+          />
         </form>
       </Card>
 
@@ -103,6 +119,13 @@ export default function SkillGapPage({ options }) {
         )}
         {!loading && result && (
           <div className="space-y-4">
+            <div className="flex justify-end">
+              <CopyButton
+                label="Copy Plan"
+                text={`Readiness: ${result.readiness_percentage}%\nMissing Skills: ${(result.missing_skills || []).join(', ')}\nStrategy: ${result.recommended_resources}`}
+              />
+            </div>
+            <ScoreProgress label="Role Readiness" value={result.readiness_percentage} max={100} tone="primary" />
             <div className="grid gap-3 sm:grid-cols-2">
               <MetricTile
                 label="Readiness Score"

@@ -4,12 +4,14 @@ import { apiPost, apiUpload, getApiKey } from '../lib/api';
 import {
   Card,
   CardTitle,
+  CopyButton,
   EmptyState,
   ErrorBanner,
+  FormActions,
   FormField,
   MetricTile,
   ResultSpinner,
-  SubmitButton,
+  ScoreProgress,
   inputClass,
 } from '../components/UiPrimitives';
 
@@ -134,9 +136,18 @@ export default function ResumePage() {
             />
           </FormField>
 
-          <SubmitButton loading={loading} icon={ShieldCheck}>
-            Run ATS &amp; AI Resume Audit
-          </SubmitButton>
+          <FormActions
+            loading={loading}
+            icon={ShieldCheck}
+            submitLabel="Run ATS & Resume Audit"
+            onReset={() => {
+              setTargetRole('');
+              setResumeText('');
+              setFileStatus('');
+              setResult(null);
+              setError('');
+            }}
+          />
         </form>
       </Card>
 
@@ -159,6 +170,13 @@ export default function ResumePage() {
         )}
         {!loading && result && (
           <div className="space-y-4">
+            <div className="flex justify-end">
+              <CopyButton
+                label="Copy Report"
+                text={`ATS Score: ${result.ats_score}/100 (${result.overall_rating})\nStrengths: ${result.strengths}\nImprovements: ${result.weaknesses}\nAction Plan: ${result.improvement_suggestions}`}
+              />
+            </div>
+            <ScoreProgress label="ATS Compatibility" value={result.ats_score} max={100} tone="primary" />
             <div className="grid gap-3 sm:grid-cols-2">
               <MetricTile label="ATS Compatibility" value={`${result.ats_score}/100`} tone="primary" />
               <MetricTile label="Overall Rating" value={result.overall_rating} tone="success" />
